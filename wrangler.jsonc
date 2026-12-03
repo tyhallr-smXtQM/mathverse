@@ -1,0 +1,21 @@
+{
+  "name": "mathverse",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-02",
+  "build": {
+    "command": "mkdir -p cloudflare/site && cp index.html play.html cloudflare/site/"
+  },
+  "assets": {
+    "directory": "./cloudflare/site",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mathverse",
+      "database_id": "0c3cc99f-5818-484a-b67b-e38b15d1f35b"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { drawMidpointScene } from './midpoint-scene.js';
 const campaign = document.querySelector('#campaign');
 const picker = campaign.querySelector('select');
 const prompt = campaign.querySelector('[data-prompt]');
@@ -39,6 +40,7 @@ try {
 } catch {}
 let current = 0;
 let frame = 0;
+let midpointProgress = 0;
 
 function line(from, to, color = '#775aa4', width = 3) {
   context.strokeStyle = color;
@@ -64,6 +66,7 @@ function marker(point, radius, color, outline = false) {
 
 const coordinates = ([x,y]) => [98 + x * 27, 282 - y * 27];
 function draw(mission, amount = 0) {
+  if (current === 0) { midpointProgress = amount; drawMidpointScene(context, scene.width, scene.height, amount); return; }
   context.fillStyle = '#17122c';
   context.fillRect(0, 0, scene.width, scene.height);
   for (let n = 0; n <= 10; n++) {
@@ -118,6 +121,7 @@ function draw(mission, amount = 0) {
 function show() {
   cancelAnimationFrame(frame);
   current = Number(picker.value);
+  midpointProgress = 0;
   const mission = missions[current];
   prompt.textContent = instructions[current];
   scene.setAttribute('aria-label', instructions[current]);
@@ -169,3 +173,7 @@ form.addEventListener('submit', event => {
   else frame = requestAnimationFrame(animate);
 });
 show();
+
+// Keep environmental lights and the portal alive while the student thinks.
+// Does not change the answer or autosubmit any mission.
+setInterval(() => { if (current === 0 && !document.hidden) drawMidpointScene(context,scene.width,scene.height,midpointProgress); }, 100);

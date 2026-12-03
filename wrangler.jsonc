@@ -3,7 +3,7 @@
   "main": "cloudflare/worker.mjs",
   "compatibility_date": "2026-12-02",
   "build": {
-    "command": "mkdir -p cloudflare/site && cp index.html play.html cloudflare/site/"
+    "command": "mkdir -p cloudflare/site && cp index.html play.html campaign.js cloudflare/site/"
   },
   "assets": {
     "directory": "./cloudflare/site",

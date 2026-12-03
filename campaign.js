@@ -40,7 +40,54 @@ try {
 } catch {}
 let current = 0;
 let frame = 0;
+const flights = [
+  [[1,2],[9,6]], [[-9,4],[3,-6]], [[-7,-3],[2,4]],
+  [[-7.5,3.25],[1,-5]], [[-6.25,-1.5],[5.5,4.25]],
+  [[-9.5,2.75],[-3.25,-4.5]],
+];
+const flightUI = campaign.querySelector('[data-midpoint]');
+const hintButton = flightUI.querySelector('[data-hint]');
+const nextButton = flightUI.querySelector('[data-next]');
+const stats = flightUI.querySelector('[data-flight-stats]');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const records = completed.midpointFlights && typeof completed.midpointFlights === 'object'
+  ? completed.midpointFlights : {};
+let flight = flights.findIndex((_,i) => !records[i]?.cleared);
+if (flight < 0) flight = 0;
+let destination = null;
 let midpointProgress = 0;
+let correct = false;
+
+function currentFlight() {
+  const points = flights[flight];
+  const answer = points[0].map((coordinate, i) => (coordinate + points[1][i])/2);
+  return {points, answer};
+}
+
+function record() {
+  return records[flight] ??= {attempts:0, hits:0, hints:0, cleared:false, mastered:false};
+}
+
+function saveFlight() {
+  completed.midpointFlights = records;
+  try { localStorage.setItem(key, JSON.stringify(completed)); } catch {}
+  const entries = Object.values(records);
+  const attempts = entries.reduce((total, item) => total + item.attempts, 0);
+  const hits = entries.reduce((total, item) => total + item.hits, 0);
+  const hints = entries.reduce((total, item) => total + item.hints, 0);
+  const mastered = entries.filter(item => item.mastered).length;
+  stats.textContent = `Flight ${flight+1}/${flights.length} · ${attempts} attempts · ${attempts ? Math.round(100*hits/attempts)+'% accuracy' : 'no attempts yet'} · ${hints} hints · ${mastered}/${flights.length} mastered`;
+}
+
+hintButton.addEventListener('click', () => {
+  record().hints++;
+  saveFlight();
+  feedback.textContent = 'Average the two x-coordinates, then average the two y-coordinates. Keep negative signs and exact fractions.';
+});
+nextButton.addEventListener('click', () => {
+  flight = (flight+1)%flights.length;
+  show();
+});
 
 function line(from, to, color = '#775aa4', width = 3) {
   context.strokeStyle = color;
@@ -66,7 +113,7 @@ function marker(point, radius, color, outline = false) {
 
 const coordinates = ([x,y]) => [98 + x * 27, 282 - y * 27];
 function draw(mission, amount = 0) {
-  if (current === 0) { midpointProgress = amount; drawMidpointScene(context, scene.width, scene.height, amount); return; }
+  if (current === 0) { midpointProgress = amount; drawMidpointScene(context, scene.width, scene.height, {...currentFlight(), destination, progress: amount, correct, time: reducedMotion.matches ? 0 : performance.now()/1000}); return; }
   context.fillStyle = '#17122c';
   context.fillRect(0, 0, scene.width, scene.height);
   for (let n = 0; n <= 10; n++) {
@@ -122,9 +169,18 @@ function show() {
   cancelAnimationFrame(frame);
   current = Number(picker.value);
   midpointProgress = 0;
+  destination = null;
+  correct = false;
+  flightUI.hidden = current !== 0;
+  nextButton.hidden = true;
+  hintButton.disabled = false;
   const mission = missions[current];
-  prompt.textContent = instructions[current];
-  scene.setAttribute('aria-label', instructions[current]);
+  const [a,b] = currentFlight().points;
+  prompt.textContent = current === 0
+    ? `Fly from beacon A(${a.join(', ')}) to the portal halfway to B(${b.join(', ')}). Enter exact x and y coordinates. Fractions and decimals are accepted.`
+    : instructions[current];
+  if (current === 0) saveFlight();
+  scene.setAttribute('aria-label', prompt.textContent);
   fields.forEach((field, index) => {
     const text = mission.labels[index];
     field.closest('label').hidden = !text;
@@ -151,6 +207,47 @@ form.addEventListener('submit', event => {
     const [numerator, denominator = 1] = text.split('/').map(Number);
     return numerator / denominator;
   });
+  if (current === 0) {
+    if (correct) return;
+    if (!values.every(Number.isFinite)) {
+      feedback.textContent = 'Enter a valid number for both coordinates. The flight computer accepts fractions and decimals.';
+      return;
+    }
+    const answer = currentFlight().answer;
+    const errors = values.map((value,i) => Math.abs(value-answer[i]) > 1e-9);
+    correct = errors.every(error => !error);
+    destination = values.map((value,i) => Math.max(i ? -5 : -12, Math.min(i ? 5 : 12, value)));
+    const attempt = record();
+    attempt.attempts++;
+    const result = correct
+      ? 'Portal activated. Your pilot reached the exact midpoint.'
+      : `Portal locked. Recalculate the ${errors[0] && errors[1] ? 'x and y coordinates' : errors[0] ? 'x-coordinate' : 'y-coordinate'}.`;
+    if (correct) {
+      attempt.hits++;
+      attempt.cleared = true;
+      attempt.mastered ||= attempt.attempts === 1 && attempt.hints === 0;
+      completed[0] = true;
+      tally.textContent = `${missions.filter((_, i) => completed[i]).length} / ${missions.length} missions cleared`;
+      proof.querySelector('p').textContent = `Subtracting A from the midpoint gives half of B − A on each axis, so the midpoint is equally far from both beacons along the same line.`;
+    }
+    saveFlight();
+    const start = performance.now();
+    const finish = () => {
+      feedback.textContent = result;
+      nextButton.hidden = !correct;
+      hintButton.disabled = correct;
+      proof.hidden = !correct;
+    };
+    function fly(time) {
+      const amount = reducedMotion.matches ? 1 : Math.min(1, (time-start)/810);
+      draw(mission, amount);
+      if (amount < 1) frame = requestAnimationFrame(fly);
+      else finish();
+    }
+    feedback.textContent = 'Flight in progress…';
+    frame = requestAnimationFrame(fly);
+    return;
+  }
   if (!values.every((value,i) => Number.isFinite(value) && Math.abs(value - mission.answer[i]) < 0.0001)) {
     draw(mission);
     feedback.textContent = 'The command did not unlock the mission. Check your construction or calculation and try again.';
@@ -176,4 +273,4 @@ show();
 
 // Keep environmental lights and the portal alive while the student thinks.
 // Does not change the answer or autosubmit any mission.
-setInterval(() => { if (current === 0 && !document.hidden) drawMidpointScene(context,scene.width,scene.height,midpointProgress); }, 100);
+setInterval(() => { if (current === 0 && !document.hidden && !reducedMotion.matches) draw(missions[0],midpointProgress); }, 100);

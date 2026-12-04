@@ -45,6 +45,14 @@ const flights = [
   [[-7.5,3.25],[1,-5]], [[-6.25,-1.5],[5.5,4.25]],
   [[-9.5,2.75],[-3.25,-4.5]],
 ];
+const route = [
+  ['Launch corridor', 'Calibrate the flight computer before leaving the hangar.'],
+  ['Power relay', 'Bring the relay online to power the route through the lower sector.'],
+  ['Signal recovery', 'Reconnect the damaged beacons to restore navigation.'],
+  ['Debris field', 'Plot a precise jump through the debris field.'],
+  ['Portal approach', 'Align the last pair of beacons before the final jump.'],
+  ['Exit portal', 'Lock in the escape coordinates and bring your pilot home.'],
+];
 const flightUI = campaign.querySelector('[data-midpoint]');
 const hintButton = flightUI.querySelector('[data-hint]');
 const nextButton = flightUI.querySelector('[data-next]');
@@ -53,7 +61,10 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const records = completed.midpointFlights && typeof completed.midpointFlights === 'object'
   ? completed.midpointFlights : {};
 let flight = flights.findIndex((_,i) => !records[i]?.cleared);
-if (flight < 0) flight = 0;
+if (flight < 0) flight = flights.length - 1;
+const routeCleared = () => flights.every((_, i) => records[i]?.cleared);
+const isCleared = index => index === 0 ? routeCleared() : Boolean(completed[index]);
+const runButton = form.querySelector('button');
 let destination = null;
 let midpointProgress = 0;
 let correct = false;
@@ -76,7 +87,8 @@ function saveFlight() {
   const hits = entries.reduce((total, item) => total + item.hits, 0);
   const hints = entries.reduce((total, item) => total + item.hints, 0);
   const mastered = entries.filter(item => item.mastered).length;
-  stats.textContent = `Flight ${flight+1}/${flights.length} · ${attempts} attempts · ${attempts ? Math.round(100*hits/attempts)+'% accuracy' : 'no attempts yet'} · ${hints} hints · ${mastered}/${flights.length} mastered`;
+  const cleared = flights.filter((_, i) => records[i]?.cleared).length;
+  stats.textContent = `${cleared}/${flights.length} checkpoints cleared · Checkpoint ${flight+1}/${flights.length} · ${attempts} attempts · ${attempts ? Math.round(100*hits/attempts)+'% accuracy' : 'no attempts yet'} · ${hints} hints · ${mastered}/${flights.length} mastered`;
 }
 
 hintButton.addEventListener('click', () => {
@@ -85,8 +97,10 @@ hintButton.addEventListener('click', () => {
   feedback.textContent = 'Average the two x-coordinates, then average the two y-coordinates. Keep negative signs and exact fractions.';
 });
 nextButton.addEventListener('click', () => {
-  flight = (flight+1)%flights.length;
+  if (!records[flight]?.cleared || flight >= flights.length - 1) return;
+  flight++;
   show();
+  fields[0].focus();
 });
 
 function line(from, to, color = '#775aa4', width = 3) {
@@ -176,8 +190,10 @@ function show() {
   hintButton.disabled = false;
   const mission = missions[current];
   const [a,b] = currentFlight().points;
+  const [stage, objective] = route[flight];
+  const finished = current === 0 && routeCleared();
   prompt.textContent = current === 0
-    ? `Fly from beacon A(${a.join(', ')}) to the portal halfway to B(${b.join(', ')}). Enter exact x and y coordinates. Fractions and decimals are accepted.`
+    ? `${stage}: ${objective} Fly from beacon A(${a.join(', ')}) to the portal halfway to B(${b.join(', ')}). Enter exact x and y coordinates. Fractions and decimals are accepted.`
     : instructions[current];
   if (current === 0) saveFlight();
   scene.setAttribute('aria-label', prompt.textContent);
@@ -188,10 +204,13 @@ function show() {
     field.value = '';
     field.previousElementSibling.textContent = text || '';
   });
-  form.querySelector('button').textContent = `Run ${mission.command}`;
+  runButton.textContent = `Run ${mission.command}`;
+  runButton.disabled = finished;
+  fields.forEach(field => { field.disabled = finished; });
+  hintButton.disabled = finished;
   proof.hidden = true;
-  feedback.textContent = '';
-  tally.textContent = `${missions.filter((_, i) => completed[i]).length} / ${missions.length} missions cleared`;
+  feedback.textContent = finished ? 'Mission complete. Your pilot made it through all six checkpoints.' : '';
+  tally.textContent = `${missions.filter((_, i) => isCleared(i)).length} / ${missions.length} missions cleared`;
   draw(mission);
 }
 
@@ -199,6 +218,7 @@ missions.forEach((mission, i) => picker.add(new Option(mission.title, i)));
 picker.addEventListener('change', show);
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (current === 0 && (correct || routeCleared())) return;
   cancelAnimationFrame(frame);
   const mission = missions[current];
   const values = fields.slice(0, mission.answer.length).map(field => {
@@ -208,7 +228,6 @@ form.addEventListener('submit', event => {
     return numerator / denominator;
   });
   if (current === 0) {
-    if (correct) return;
     if (!values.every(Number.isFinite)) {
       feedback.textContent = 'Enter a valid number for both coordinates. The flight computer accepts fractions and decimals.';
       return;
@@ -220,21 +239,29 @@ form.addEventListener('submit', event => {
     const attempt = record();
     attempt.attempts++;
     const result = correct
-      ? 'Portal activated. Your pilot reached the exact midpoint.'
+      ? flight === flights.length - 1
+        ? 'Mission complete. The exit portal is open and your pilot made it home.'
+        : `Checkpoint cleared. Up next: ${route[flight+1][0]}.`
       : `Portal locked. Recalculate the ${errors[0] && errors[1] ? 'x and y coordinates' : errors[0] ? 'x-coordinate' : 'y-coordinate'}.`;
     if (correct) {
       attempt.hits++;
       attempt.cleared = true;
       attempt.mastered ||= attempt.attempts === 1 && attempt.hints === 0;
-      completed[0] = true;
-      tally.textContent = `${missions.filter((_, i) => completed[i]).length} / ${missions.length} missions cleared`;
+      if (routeCleared()) completed[0] = true;
+      runButton.disabled = true;
+      hintButton.disabled = true;
+      tally.textContent = `${missions.filter((_, i) => isCleared(i)).length} / ${missions.length} missions cleared`;
       proof.querySelector('p').textContent = `Subtracting A from the midpoint gives half of B − A on each axis, so the midpoint is equally far from both beacons along the same line.`;
     }
     saveFlight();
     const start = performance.now();
     const finish = () => {
       feedback.textContent = result;
-      nextButton.hidden = !correct;
+      nextButton.hidden = !correct || flight === flights.length - 1;
+      if (!nextButton.hidden) {
+        nextButton.textContent = `Continue to ${route[flight+1][0]}`;
+        nextButton.focus();
+      }
       hintButton.disabled = correct;
       proof.hidden = !correct;
     };
@@ -256,7 +283,7 @@ form.addEventListener('submit', event => {
   }
   completed[current] = true;
   try { localStorage.setItem(key, JSON.stringify(completed)); } catch {}
-  tally.textContent = `${missions.filter((_, i) => completed[i]).length} / ${missions.length} missions cleared`;
+  tally.textContent = `${missions.filter((_, i) => isCleared(i)).length} / ${missions.length} missions cleared`;
   feedback.textContent = mission.effect;
   proof.hidden = false;
   proof.querySelector('p').textContent = mission.why;

@@ -1,5 +1,5 @@
 export function drawMidpointScene(ctx, width, height, state) {
-  const { points, answer, destination, progress, correct, time } = state;
+  const { points, answer, destination, progress, correct, time, sector = 0, cover = false } = state;
   ctx.save();
   ctx.scale(width / 960, height / 540);
   const point = ([x,y]) => [480 + x*32, 270 - y*24];
@@ -22,8 +22,14 @@ export function drawMidpointScene(ctx, width, height, state) {
   };
   ctx.fillStyle='#080519';
   ctx.fillRect(0,0,960,540);
-  color(240,270,380,'#4d156a');
-  color(740,260,330,'#143161');
+  const sectorLights = [
+    ['#4d156a','#143161','#7130bb'], ['#651f45','#114960','#a24389'],
+    ['#164f60','#252a75','#267fa8'], ['#763124','#461477','#b43d7e'],
+    ['#2e246f','#0d6567','#365db7'], ['#113c4e','#382074','#4660c2'],
+  ];
+  const [leftLight,rightLight,trim] = sectorLights[sector];
+  color(240,270,380,leftLight);
+  color(740,260,330,rightLight);
   for(let i=0;i<54;i++){
     const x=(i*137 + 960 - time*5%960)%960;
     const y=28+i*79%480;
@@ -33,13 +39,13 @@ export function drawMidpointScene(ctx, width, height, state) {
   for(let layer=0;layer<2;layer++){
     for(let i=0;i<13;i++){
       const x=i*88-52;
-      const edge=58+(i*37+layer*19)%92;
+      const edge=58+(i*37+layer*19+sector*41)%92;
       const color=layer?'#1c123d':'#251544';
       ctx.fillStyle=color;
       ctx.fillRect(x,0,66,edge);
       ctx.fillRect(x,540-edge,66,edge);
-      stroke([[x,edge],[x+66,edge],[x+66,edge-20]],layer?'#7130bb':'#4d246f',2,layer?7:0);
-      stroke([[x,540-edge],[x+66,540-edge],[x+66,540-edge+20]],layer?'#7130bb':'#4d246f',2,layer?7:0);
+      stroke([[x,edge],[x+66,edge],[x+66,edge-20]],layer?trim:'#4d246f',2,layer?7:0);
+      stroke([[x,540-edge],[x+66,540-edge],[x+66,540-edge+20]],layer?trim:'#4d246f',2,layer?7:0);
       for(let k=0;k<3;k++){
         ctx.fillStyle=k===i%3?'#c751ed':'#511d74';
         ctx.fillRect(x+8+k*14,edge-14,7,2);
@@ -57,7 +63,7 @@ export function drawMidpointScene(ctx, width, height, state) {
     color(x,y,55,'#116982');
     stroke([[x-22,y+16],[x-14,y+25],[x+14,y+25],[x+22,y+16]],'#5ddfff',3,9);
     ctx.fillStyle='#f4e9ff';ctx.font='bold 19px system-ui';
-    ctx.fillText(`${'AB'[i]} (${points[i].join(', ')})`,x-43,y-26);
+    if (!cover) ctx.fillText(`${'AB'[i]} (${points[i].join(', ')})`,x-43,y-26);
   }
   const [px,py]=portal;
   const open=correct&&progress===1;

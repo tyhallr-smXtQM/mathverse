@@ -62,7 +62,10 @@ body.playing main{max-width:none;height:100%;display:block;padding:0}
 .lesson-catalog,.lesson-results{padding:0;list-style:none;margin:6px 0}
 .lesson-catalog li{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:5px 0;border-bottom:1px solid #eee5f7;flex-wrap:wrap}
 .lesson-catalog li:last-child{border-bottom:0}
-.lesson-catalog small{color:#5b476c}
+ .lesson-catalog small{color:#5b476c}
+.curriculum-search{margin:12px 0}
+.curriculum-search input{display:block;width:100%;padding:9px;border:1px solid #b8a4cb;border-radius:8px;font:inherit}
+.curriculum-group{padding:8px 0;border-bottom:1px solid #eee5f7}
 .lesson-catalog button{padding:5px 9px}
 .lesson-kicker{font-size:.84rem;color:#624d77;font-weight:650}
 .lesson-steps{padding-inline-start:24px;line-height:1.45}
@@ -269,6 +272,163 @@ lessons.push({
     q('A parallel segment cuts off a top triangle. One side is 6 cm in the top triangle and 15 cm in the whole triangle. The whole base is 25 cm. What is the top triangle’s base?','10 cm',['15 cm','4 cm','12.5 cm'],'The small-to-large scale factor is 6/15 = 2/5. Multiply 25 by 2/5 to get 10.')
   ]
 });
+
+lessons.push(
+{
+id:'9-1', page:389, title:'Polygons in the Coordinate Plane',
+skills:[
+skill('Classify with slopes and lengths','Use equal slopes for parallel nonvertical sides, and negative reciprocal slopes for perpendicular nonvertical sides. A horizontal line and a vertical line are perpendicular.',
+['Plot A(0,0), B(4,2), C(3,4), D(−1,2) in that order.','AB and CD have slope 1/2. BC and DA have slope −2. Those slopes multiply to −1.','Adjacent sides have lengths √20 and √5, so the figure is a rectangle with unequal adjacent sides.'],
+q('A parallelogram has adjacent sides with slopes 3 and −1/3. What more specific classification is guaranteed?','Rectangle',['Rhombus','Square','No more specific classification'],'The two slopes multiply to −1, giving a right angle. A parallelogram with a right angle is a rectangle.')),
+skill('Find area using a perpendicular height','The height of a triangle is perpendicular to the selected base. For a horizontal base, subtract y-coordinates to get its height.',
+['Take A(−2,1), B(6,1), C(3,5).','AB has length 8. The perpendicular distance from C to the line y = 1 is 4.','Area is (1/2) × 8 × 4 = 16 square units. A slanted side is not this base’s height.'],
+q('A triangle’s horizontal base is 10 units long on y = −2. Its opposite vertex is at (4,4). Find its area.','30 square units',['20 square units','40 square units','60 square units'],'The height is |4 − (−2)| = 6, giving 10 × 6 ÷ 2 = 30.'))
+],
+quiz:[
+q('Find the slope of a line perpendicular to the line through (0,0) and (6,−3).','2',['−2','−1/2','1/2'],'The original slope is −3/6 = −1/2. Its negative reciprocal is 2.'),
+q('A triangle has vertices (0,0), (8,0), and (0,6). What is its perimeter?','24 units',['14 units','20 units','48 units'],'The two legs are 8 and 6. The third side is √(64 + 36) = 10, so add 8 + 6 + 10.'),
+q('A triangle has vertices (1,−1), (1,7), and (6,3). What is its area?','20 square units',['16 square units','32 square units','40 square units'],'The vertical base is 8 units and the horizontal height from (6,3) to x = 1 is 5. Half the product is 20.')
+]},
+{
+id:'9-2', page:397, title:'Proofs Using Coordinate Geometry',
+skills:[
+skill('Choose coordinates for a general proof','Use variables for dimensions when proving a claim about a whole class of figures.',
+['Place a rectangle at A(0,0), B(w,0), C(w,h), D(0,h), with w and h positive.','Apply the distance formula to AC: √(w² + h²). Apply it to BD: √((−w)² + h²).','Both expressions simplify to the same value. The variables can represent any positive width and height.'],
+q('Why use w and h instead of a width of 4 and height of 3 in this proof?','The argument then covers any positive dimensions.',['Variables force the rectangle to be a square.','Numbers cannot be used in a distance calculation.','Variables ensure the diagonals are perpendicular.'],'One numerical example only verifies the claim for that rectangle.')),
+skill('Prove a midsegment relationship','Find both midpoint coordinates and compare their differences to the base’s direction and length.',
+['Let A(0,0), B(2b,0), and C(2c,2h), with b and h positive.','The midpoints of AC and BC are (c,h) and (b+c,h).','They share y = h, so the midsegment is horizontal like AB. Its length b is half of AB = 2b.'],
+q('Which observation proves the midsegment is parallel to AB in this setup?','Its endpoints have equal y-coordinates, and so do A and B.',['Its endpoints have equal x-coordinates.','The midsegment is shorter than AB.','The two midpoints are both inside the triangle.'],'The two distinct lines are horizontal, so they are parallel.'))
+],
+quiz:[
+q('A quadrilateral has diagonals with the same midpoint. Which claim follows?','The diagonals bisect each other.',['The diagonals have equal length.','The diagonals are perpendicular.','All four sides are equal.'],'Each diagonal is cut into two equal parts at the common midpoint.'),
+q('Let A(0,0), B(2b,0), C(2c,2h). What is the midpoint of BC?','(b+c,h)',['(b−c,h)','(2b+2c,h)','(b+c,2h)'],'Average the x-values 2b and 2c, then average 0 and 2h.'),
+q('In a rectangle with width w and height h, which expression is the squared length of either diagonal?','w² + h²',['(w + h)²','2wh','w² − h²'],'The diagonal is the hypotenuse of a right triangle with legs w and h.')
+]},
+{
+id:'10-5', page:455, title:'Secant Lines and Segments',
+skills:[
+skill('Find angles formed by secants','For a vertex inside the circle, halve the sum of the arcs cut off by the angle and its vertical angle. For a vertex outside, halve the difference of the far and near intercepted arcs.',
+['Two chords cross inside a circle. The two relevant arcs measure 92° and 48°.','The inside angle is (92 + 48) ÷ 2 = 70°.','If two secants instead meet outside and cut off far and near arcs of those measures, the angle is (92 − 48) ÷ 2 = 22°.'],
+q('Two secants meet outside a circle. Their far arc is 142° and near arc is 58°. Find the angle.','42°',['100°','84°','29°'],'The outside vertex calls for half the difference: (142 − 58) ÷ 2 = 42°.')),
+skill('Relate intersecting chords and external secants','For intersecting chords, multiply the two pieces of each chord. For external secants, multiply each outside piece by its entire secant segment.',
+['Two chords intersect with pieces 3 and 8 on one chord, 4 and x on the other.','Set 3 × 8 = 4x, giving x = 6.','For an outside point, if one secant has outside piece 3 and inside piece 5, its product is 3(3 + 5) = 24.'],
+q('Two chords cross inside a circle. One has pieces 5 and 6. The other has pieces 3 and x. Find x.','10',['9','15','30'],'Equal products yield 5 × 6 = 3x, hence x = 10.')),
+skill('Relate a tangent and a secant','From the same external point, the square of the tangent length equals the outside secant length times the whole secant length.',
+['The outside secant is 4 units and the inside piece is 12 units.','The whole secant is 16, so write tangent² = 4 × 16 = 64.','Take the positive square root: the tangent is 8 units.'],
+q('A tangent and secant share an exterior endpoint. The secant’s outside piece is 9 and its whole length is 25. Find the tangent length.','15',['16','17','225'],'The squared tangent is 9 × 25 = 225, so the length is 15.'))
+],
+quiz:[
+q('Chords cross inside a circle. The two arcs used to find an angle measure 112° and 38°. Find the angle.','75°',['37°','56°','150°'],'The inside rule is half the sum: (112 + 38) ÷ 2 = 75°.'),
+q('One secant has outside length 3 and inside length 13. Another from the same exterior point has outside length 4. Find its inside length.','8 units',['12 units','9.75 units','16 units'],'Set 3 × 16 = 4 × whole. The second whole length is 12, and its inside part is 12 − 4 = 8.'),
+q('A tangent is 12 units long. A secant from the same outside point has outside length 6. What is its whole length?','24 units',['18 units','12 units','72 units'],'Set 12² = 6 × whole. Divide 144 by 6 to get 24.')
+]},
+{
+id:'11-3', page:484, title:'Pyramids and Cones',
+skills:[
+skill('Find pyramid volume','A pyramid’s volume is Bh/3, where B is base area and h is perpendicular height.',
+['A rectangular base is 8 cm by 5 cm, giving B = 40 cm².','Use the perpendicular height 9 cm. Multiply 40 × 9 = 360 cm³.','Divide by 3 to get 120 cm³. A prism with that base and height would hold 360 cm³.'],
+q('A pyramid’s base area is 30 m² and its vertical height is 12 m. Find its volume.','120 m³',['360 m³','90 m³','42 m³'],'Multiply the base area by height then divide by three: 30 × 12 ÷ 3 = 120.')),
+skill('Use a cone’s vertical height','For a cone, V = πr²h/3. If a right cone’s slant height is given, find vertical height from the radius and slant height.',
+['A right cone has radius 5 and slant height 13. The slant height is the hypotenuse of a right triangle.','Compute h = √(13² − 5²) = 12.','The volume is π × 25 × 12 ÷ 3 = 100π cubic units.'],
+q('A cone has base diameter 12 cm and vertical height 5 cm. Find its exact volume.','60π cm³',['240π cm³','180π cm³','20π cm³'],'The radius is 6 cm. Multiply 36 × 5 ÷ 3 to get 60, then include π.'))
+],
+quiz:[
+q('A pyramid and a prism have the same base area and perpendicular height. What is the ratio of pyramid volume to prism volume?','1:3',['1:1','2:3','3:1'],'The prism is Bh and the pyramid is Bh/3.'),
+q('A right cone has radius 8 and slant height 17. What is its exact volume?','320π cubic units',['960π cubic units','(1088/3)π cubic units','40π cubic units'],'The vertical height is √(289 − 64) = 15. Then 64 × 15 ÷ 3 = 320.'),
+q('A model is a 6 cm by 6 cm prism of height 7 cm topped by a square pyramid of height 4 cm sharing the same base. What is its total volume?','300 cm³',['396 cm³','252 cm³','144 cm³'],'The prism is 36 × 7 = 252 cm³. The pyramid is 36 × 4 ÷ 3 = 48 cm³. Add the nonoverlapping volumes.')
+]},
+{
+id:'12-1', page:503, title:'Probability Events',
+skills:[
+skill('Count a sample space','A sample space is the set of all possible outcomes. For equally likely outcomes, divide favorable outcomes by all outcomes.',
+['A fair number cube has six outcomes, 1 through 6.','A roll greater than 4 means 5 or 6, so there are two favorable outcomes.','The probability is 2/6 = 1/3. The complement is 4/6 = 2/3.'],
+q('A fair eight-sided die is numbered 1 to 8. What is the probability of an odd result?','1/2',['1/8','3/8','5/8'],'There are four odd results out of eight equally likely outcomes.')),
+skill('Combine events without double-counting','“A or B” includes their overlap. Add the two probabilities, then subtract the overlap once.',
+['For a fair number cube, let A be even and B be greater than 3.','A = {2,4,6} and B = {4,5,6}. The overlap is {4,6}.','There are 3 + 3 − 2 = 4 distinct outcomes in the union, so the probability is 2/3.'],
+q('P(A) = 0.4, P(B) = 0.5, and P(A and B) = 0.2. Find P(A or B).','0.7',['0.9','0.2','0.5'],'Add 0.4 + 0.5 then subtract the 0.2 overlap.'))
+],
+quiz:[
+q('If an event has probability 0.36, what is the probability it does not occur?','0.64',['0.36','0.46','1.36'],'The event and its complement have probabilities that sum to 1.'),
+q('From 1 through 10, a number is chosen uniformly. What is the probability it is 2 or a multiple of 3?','2/5',['3/10','1/5','1/2'],'The outcomes are 2, 3, 6 and 9, four out of ten.'),
+q('On a fair six-sided die, what is P(even or less than 4)?','5/6',['1/2','1/3','1'],'The union is {1,2,3,4,6}. The overlap 2 is counted once.')
+]},
+{
+id:'12-2', page:511, title:'Conditional Probability',
+skills:[
+skill('Use the given group as the denominator','P(A given B) asks what fraction of B also meets condition A.',
+['A club has 12 art students and 18 design students. Of those, 3 art students and 9 design students bike to school.','For P(bike given design), restrict the sample to the 18 design students.','Nine of those 18 bike, so P(bike given design) = 9/18 = 1/2.'],
+q('Of 24 library volunteers, 6 speak two languages. There are 60 volunteers overall. What is P(bilingual given library volunteer)?','1/4',['1/10','2/5','3/4'],'The given group has 24 people. Six of them are bilingual, so the probability is 6/24.')),
+skill('Test independence','If knowing that A happened changes the probability of B, the events are dependent.',
+['In the club example, 12 of 30 students bike, so P(bike) = 2/5.','Among the design group, P(bike given design) = 1/2.','Since 2/5 differs from 1/2, biking and belonging to the design group are dependent in this group.'],
+q('P(B) = 0.30 and P(B given A) = 0.30, where P(A) > 0. Are A and B independent?','Yes',['No','Only if P(A) = 0.30','Only if the events cannot overlap'],'Knowing A occurred leaves the probability of B unchanged.'))
+],
+quiz:[
+q('Of 40 dancers, 16 are in jazz. Of the jazz dancers, 10 also take tap. What is P(tap given jazz)?','5/8',['1/4','2/5','3/8'],'Among the 16 jazz dancers, 10 take tap, so the conditional probability is 10/16.'),
+q('P(A) = 0.40 and P(B given A) = 0.25. What is P(A and B)?','0.10',['0.65','0.25','0.15'],'Multiply P(A) by P(B given A): 0.40 × 0.25 = 0.10.'),
+q('A bag has 4 blue and 6 green tiles. A blue tile is drawn and kept. What is P(second blue given first blue)?','1/3',['2/5','4/9','3/10'],'Three blue tiles remain out of nine total tiles. The first draw changed the sample space.')
+]},
+{
+id:'12-3', page:519, title:'Permutations and Combinations',
+skills:[
+skill('Count ordered slots','Multiply the number of choices per slot. Without replacement, the number of choices decreases after each selection.',
+['Choose a lead and backup drummer from six people.','There are six people for lead, then five remaining for backup.','Multiply 6 × 5 = 30. Swapping the roles is a different outcome.'],
+q('How many ways can first, second, and third places be awarded to three different finalists out of seven?','210',['35','343','42'],'Order matters and each winner is distinct, so multiply 7 × 6 × 5.')),
+skill('Count unordered groups','For a group of r distinct choices, divide the ordered count by r! to remove repeated orderings of the same group.',
+['Choose three books out of five with no order.','The ordered count is 5 × 4 × 3 = 60.','Each set occurs in 3 × 2 × 1 = 6 orders. There are 60 ÷ 6 = 10 sets.'],
+q('How many two-person teams can be formed from eight people?','28',['56','16','8'],'Eight times seven counts both orders for each team. Divide by two.'))
+],
+quiz:[
+q('A design has 3 colors, 4 shapes, and 2 textures. Choose one of each independently. How many designs are possible?','24',['9','12','18'],'Multiply the three counts: 3 × 4 × 2 = 24.'),
+q('Arrange 3 distinct photos chosen from 6 in a row. How many arrangements are possible?','120',['20','18','216'],'You have six, then five, then four choices in the three ordered positions.'),
+q('Choose 3 distinct snacks from 7 with no order. How many sets?','35',['210','21','42'],'Divide the ordered count 7 × 6 × 5 by 3! = 6.')
+]},
+{
+id:'12-4', page:526, title:'Probability Distributions',
+skills:[
+skill('Build and check a distribution','Assign a probability to each possible value. All probabilities must be between zero and one and sum to one.',
+['Let X count heads in two independent fair coin tosses. List TT, HT, TH, HH.','X = 0 happens once, X = 1 twice, and X = 2 once.','The probabilities are 1/4, 1/2, and 1/4. They sum to 1 but are not all equal.'],
+q('A score can be 0, 1, or 2. Their probabilities are 0.20, 0.45, and p. Find p.','0.35',['0.25','0.65','0.55'],'Subtract the known probabilities from 1: 1 − 0.20 − 0.45 = 0.35.')),
+skill('Count successes in a binomial experiment','A binomial experiment has a fixed number of independent trials, two outcome categories, and the same success probability per trial.',
+['A sensor works with probability 0.8 on each of three independent tests.','Exactly two successes and one failure in one specified order have probability 0.8² × 0.2.','The failure can be in any of three positions. Multiply by 3 to get 0.384.'],
+q('A fair coin is flipped three times. What is the probability of exactly one head?','3/8',['1/8','1/2','3/4'],'HTT, THT and TTH are three outcomes out of eight equally likely sequences.'))
+],
+quiz:[
+q('In 40 trials, score 2 occurred 12 times. What experimental probability should the distribution assign to score 2?','0.30',['0.12','0.40','0.70'],'Use relative frequency: 12/40 = 0.30.'),
+q('Which is binomial?','Five independent attempts, each with success probability 0.7',['Draw five tiles without replacement from a mixed bag.','Try until the first success occurs.','Make five attempts with changing success probabilities.'],'It has a fixed trial count, independent trials, and a constant probability of success.'),
+q('There are four independent trials with p = 0.5. What is P(exactly two successes)?','3/8',['1/16','1/4','1/2'],'Six sequences out of sixteen have exactly two successes, giving 6/16 = 3/8.')
+]},
+{
+id:'12-5', page:534, title:'Expected Value',
+skills:[
+skill('Calculate a weighted average','Multiply each outcome by its probability, then add the products.',
+['A game gives 8 points with probability 1/4 and 0 points otherwise.','Compute the weighted outcomes: 8 × 1/4 = 2 and 0 × 3/4 = 0.','The expected score is 2 points per game over the long run, even though no round scores exactly 2.'],
+q('A spinner pays 10 points with probability 0.30 and 0 otherwise. What is the expected score?','3 points',['5 points','7 points','10 points'],'The weighted sum is 10 × 0.30 + 0 × 0.70 = 3.')),
+skill('Distinguish payout from net gain','The expected net gain equals expected payout minus a fixed entry fee.',
+['A game costs $2. It pays $6 with probability 1/4 and pays $0 otherwise.','Expected payout is $6 × 1/4 = $1.50.','Subtract the entry fee: $1.50 − $2 = −$0.50 per play.'],
+q('A game costs $4, with an expected payout of $3.25. What is its expected net gain?','−$0.75',['$0.75','$3.25','−$3.25'],'Net means money received minus the cost. Subtract $4 from $3.25.'))
+],
+quiz:[
+q('X is 2 with probability 0.6 and 7 otherwise. What is E(X)?','4',['3.6','4.5','5'],'Compute 2 × 0.6 + 7 × 0.4 = 1.2 + 2.8 = 4.'),
+q('Twenty similar events each have probability 0.35 of occurring. How many are expected to occur?','7',['5','13','20'],'Add 0.35 for each event: 20 × 0.35 = 7.'),
+q('A $5 entry pays $20 with probability 0.20 and $0 otherwise. What is the expected net gain?','−$1',['$4','−$4','$1'],'The expected payout is $4. Subtract the $5 cost to get −$1.')
+]},
+{
+id:'12-6', page:541, title:'Probability and Decision Making',
+skills:[
+skill('Check fairness with net outcomes','For a point or money game, zero expected net gain means neither side has a long-run advantage under that scoring rule.',
+['You gain 3 points with probability 1/4 and lose 1 point otherwise.','Compute 3 × 1/4 + (−1) × 3/4 = 0.','The game is fair in expected points even though wins are less frequent than losses.'],
+q('You gain 4 points with probability 1/3. What loss on the other outcomes makes the expected gain zero?','2 points',['1 point','3 points','4 points'],'Solve (1/3) × 4 − (2/3) × loss = 0, so loss = 2.')),
+skill('Compare options using expected cost','Multiply a possible extra cost by its probability and add the fixed cost. Compare the result and also consider how much a bad outcome could cost.',
+['Plan A costs $30 plus a possible $100 charge with 10% probability.','Its expected cost is $30 + 0.10 × $100 = $40. Plan B always costs $45.','A has the lower expected cost. B has the lower maximum cost ($45 versus $130).'],
+q('Plan X costs $25 plus a possible $80 charge with probability 1/4. Plan Y always costs $42. Which costs less on average?','Plan Y',['Plan X','They tie','The expected costs cannot be calculated'],'Plan X costs $25 + $20 = $45 on average, compared with $42 for Y.'))
+],
+quiz:[
+q('You win $4 with probability 0.5 and lose $3 otherwise. What is your expected net gain?','$0.50',['$0','−$0.50','$3.50'],'Compute 0.5 × $4 + 0.5 × (−$3) = $0.50.'),
+q('Six equally likely numbers are assigned to six applicants. Two distinct applicants must be chosen fairly. What should happen if the second draw repeats the first?','Redraw until a different number appears.',['Give both positions to the first applicant.','Choose the applicant with the next larger number.','Give the second position to the oldest applicant.'],'Redrawing makes each of the other five equally likely to receive the second spot.'),
+q('Option A has fixed cost $120. Option B costs $90 plus a $200 charge with probability p. At what p do their expected costs match?','0.15',['0.30','0.45','0.60'],'Set 90 + 200p = 120. Divide 30 by 200 to obtain 0.15.')
+]}
+);
+
 const topics = [
   ['Foundations of Geometry',2,'Measuring Segments and Angles@5|Basic Constructions@13|Midpoint and Distance@21|Inductive Reasoning@27|Conditional Statements@35|Deductive Reasoning@43|Writing Proofs@51|Indirect Proof@58'],
   ['Parallel and Perpendicular Lines',68,'Properties of Parallel Lines@71|Proving Lines Parallel@78|Parallel Lines and Triangles@86|Slopes of Parallel and Perpendicular Lines@93'],
@@ -294,13 +454,75 @@ const review = {
   ]
 };
 
+
+const referenceNotes = {
+ '1-2':'Compass and straightedge constructions transfer distances with equal-radius arcs. Create a perpendicular bisector by drawing equal arcs from both endpoints, then join their two intersections.',
+ '1-4':'Inductive reasoning uses examples to make a conjecture. Test the conjecture with new cases. One counterexample refutes a universal claim, while several successes do not prove it.',
+ '1-5':'A conditional has a hypothesis P and a conclusion Q. Its converse swaps P and Q. Its contrapositive swaps and negates them, and is logically equivalent to the original.',
+ '1-6':'Deductive reasoning starts with facts and follows valid rules. If P implies Q and P is true, Q follows. Knowing only that Q is true does not establish P.',
+ '1-7':'Start a proof with the givens. Connect each new statement to a definition, property, postulate, or theorem. Finish with exactly the claim you set out to prove.',
+ '1-8':'In an indirect proof, assume the conclusion is false. Follow that assumption until it conflicts with a fact or given, then reject the assumption.',
+ '2-1':'A transversal crosses two lines. If the lines are parallel, corresponding and alternate interior angles match, while same-side interior angles sum to 180°.',
+ '2-2':'To prove two lines parallel, identify a transversal and show a valid converse, such as congruent corresponding angles or supplementary same-side interior angles.',
+ '2-3':'A line through one vertex parallel to the opposite side lets you transfer the other two angles to a straight line. This explains why a triangle’s interior angles add to 180°.',
+ '2-4':'Compute slope as change in y divided by change in x. Distinct nonvertical parallel lines have equal slopes. Nonvertical perpendicular lines have slopes whose product is −1.',
+ '3-1':'A reflection mirrors a figure across a line. Reflecting in the y-axis sends (x,y) to (−x,y), leaving the y-coordinate alone.',
+ '3-2':'A translation shifts every point by the same vector. A shift left 3 and up 2 sends (x,y) to (x − 3,y + 2).',
+ '3-3':'A rotation turns around a center without changing distances. A 90° counterclockwise turn about the origin sends (x,y) to (−y,x).',
+ '3-4':'Rigid motions preserve lengths and angle measures. Compare what happens to orientation and fixed points to distinguish reflections, rotations, translations, and glide reflections.',
+ '3-5':'A symmetry maps the figure onto itself. A square has four reflection axes and returns to the same outline after a quarter-turn about its center.',
+ '4-1':'Congruent figures have matching size and shape. In △ABC ≅ △DEF, the written order pairs A with D, B with E, and C with F.',
+ '4-2':'Two equal triangle sides have equal opposite angles. If an isosceles triangle has a 40° vertex angle between the equal sides, the two base angles are 70° each.',
+ '4-3':'SSS uses all three side pairs. SAS uses two side pairs and the included angle. Two sides and a non-included angle do not establish congruence in general.',
+ '4-4':'ASA uses two angles and the side between them. AAS uses two angles and a non-included side. The third angle is determined by the triangle angle sum.',
+ '4-5':'Hypotenuse–leg congruence (HL) applies to right triangles when their hypotenuses and one corresponding leg match. Establish the right angles first.',
+ '4-6':'Redraw each overlapping triangle separately and keep corresponding vertices in order. Mark a shared side congruent to itself before evaluating a criterion.',
+ '6-1':'From one vertex of a convex n-gon, draw diagonals to split it into n − 2 triangles. The interior angle sum is (n − 2) × 180°.',
+ '6-2':'A trapezoid’s midsegment is parallel to its bases and equals their mean. A kite has two distinct pairs of congruent adjacent sides and perpendicular diagonals.',
+ '6-3':'In a parallelogram, opposite sides and angles are congruent, adjacent angles are supplementary, and the diagonals bisect each other.',
+ '6-4':'One way to prove a quadrilateral is a parallelogram is to show its diagonals have the same midpoint. Another is to show both pairs of opposite sides are parallel.',
+ '6-5':'A rectangle has congruent diagonals. A rhombus has perpendicular diagonals. A square has both properties and is both a rectangle and a rhombus.',
+ '6-6':'After establishing a figure is a parallelogram, one right angle proves it is a rectangle, and perpendicular diagonals prove it is a rhombus.',
+ '7-1':'A dilation scales each distance from the center by the same factor. About the origin with factor 2, (x,y) becomes (2x,2y).',
+ '7-2':'A similarity transformation combines a dilation with rigid motions. Angles stay the same, but every corresponding side length is multiplied by the same scale factor.',
+ '7-3':'AA proves triangle similarity when two angle pairs match. Check vertex correspondence before choosing sides for a proportion.',
+ '7-4':'Draw the altitude from a right angle to the hypotenuse. The two smaller triangles and the original triangle are similar by AA.',
+ '8-1':'For a right triangle, a² + b² = c², with c the hypotenuse. A comparison with c² can also classify a triangle if c is its longest side.',
+ '8-2':'For a chosen acute angle in a right triangle, sine is opposite/hypotenuse, cosine is adjacent/hypotenuse, and tangent is opposite/adjacent.',
+ '8-3':'Match each angle with its opposite side. The Law of Sines equates sin A/a, sin B/b, and sin C/c. Some side-side-angle cases have two possible triangles.',
+ '8-4':'Use c² = a² + b² − 2ab cos C, with C the angle between a and b. A right angle makes the cosine term zero.',
+ '8-5':'Sketch the situation, mark the reference angle and right angle if present, then label known and unknown lengths before choosing a trigonometric relationship.',
+ '9-3':'A circle centered at (h,k) with radius r satisfies (x − h)² + (y − k)² = r². The equation expresses constant distance from the center.',
+ '9-4':'A parabola consists of points equally far from its focus and its directrix. The vertex is halfway between the focus and the directrix along the axis of symmetry.',
+ '10-1':'An arc or sector occupies the fraction central angle/360° of the circle. Multiply that fraction by circumference for arc length or by area for sector area.',
+ '10-2':'A tangent meets a circle at one point. The radius to that point is perpendicular to the tangent line.',
+ '10-3':'A perpendicular from the center to a chord bisects the chord. Equal chords in the same circle lie at equal distances from its center.',
+ '10-4':'An inscribed angle has its vertex on the circle. Its measure is half the intercepted arc, so an inscribed angle intercepting a diameter is 90°.',
+ '11-1':'A cross section is the flat figure produced by slicing a solid with a plane. A slice parallel to the base of a right cylinder produces a circle.',
+ '11-2':'Prisms and cylinders have volume Bh. Find the area of one base, then multiply by perpendicular height. Use cubic units.',
+ '11-4':'A sphere of radius r has volume (4/3)πr³ and surface area 4πr². Doubling the radius multiplies volume by eight and surface area by four.'
+};
+
+const probabilityReview = {
+  id:'review-12', title:'Topic 12 mixed review', page:548, skills:[],
+  quiz:[
+    q('P(A) = 0.45, P(B) = 0.30 and P(A and B) = 0.15. Find P(A or B).','0.60',['0.75','0.45','0.15'],'Add the individual probabilities and subtract the overlap: 0.45 + 0.30 − 0.15 = 0.60.'),
+    q('Twenty students ride the bus. Twelve of those bring lunch. In all, 50 students were surveyed. Find P(brings lunch given rides the bus).','3/5',['6/25','2/5','5/6'],'Use the 20 bus riders as the denominator. The probability is 12/20 = 3/5.'),
+    q('How many groups of two can be chosen from nine different people if order does not matter?','36',['72','18','81'],'Divide 9 × 8 by 2 because each pair has two orderings.'),
+    q('A fair coin is flipped independently four times. What is the probability of zero heads?','1/16',['1/4','1/8','3/16'],'All four flips must be tails. Multiply (1/2)⁴.'),
+    q('A game earns 6 points with probability 0.2 and loses 2 points otherwise. What is the expected net score?','−0.4 points',['0 points','0.4 points','1.2 points'],'Compute 0.2 × 6 + 0.8 × (−2) = 1.2 − 1.6 = −0.4.'),
+    q('Plan A costs $18 plus a possible $20 fee with 10% probability. Plan B always costs $21. Which has the lower expected cost?','Plan A',['Plan B','They tie','Cannot be calculated'],'Plan A has an expected cost of $20, while Plan B always costs $21.')
+  ]
+};
+const topicReviews = new Map([[5,review],[12,probabilityReview]]);
 const key = 'mv-learn-v1';
 const root = document.querySelector('#guided-learn');
 const library = document.querySelector('#lessons');
-const records = new Map(lessons.concat(review).map(lesson => [lesson.id, lesson]));
+const records = new Map(lessons.concat([...topicReviews.values()]).map(lesson => [lesson.id, lesson]));
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
 let topic = 5;
+let searchQuery = '';
 let active = null;
 let revealCount = 1;
 let refreshStatus = () => {};
@@ -353,7 +575,7 @@ subject.hidden = true;
 document.querySelector('#progress').prepend(subject);
 refreshStatus = () => {
   const list = node('ul');
-  lessons.concat(review).forEach(lesson => list.append(node('li', lesson.id + ' · ' + lesson.title + ' · ' + score(lesson))));
+  lessons.concat([...topicReviews.values()]).forEach(lesson => list.append(node('li', lesson.id + ' · ' + lesson.title + ' · ' + score(lesson))));
   subject.replaceChildren(node('h3','Guided lesson progress'), list);
 };
 subject.hidden = false;
@@ -365,6 +587,120 @@ function start(id) {
   showLesson();
   focusTitle();
 }
+
+const aliases = {
+  '1-1':'ruler protractor collinear point ray measure',
+  '1-3':'coordinate distance formula segment center average pythagorean',
+  '3-1':'mirror flip',
+  '3-2':'slide vector',
+  '3-3':'turn clockwise',
+  '5-1':'equidistant equal distance perpendicular angle bisector',
+  '5-2':'circumcircle incircle triangle center',
+  '5-3':'centroid orthocenter midpoint triangle center',
+  '5-4':'strict inequality side lengths longest shortest relationships',
+  '5-5':'hinge theorem converse longer side',
+  '7-5':'side splitter midsegment proportions parallel',
+  '9-1':'area perimeter slope distance parallel perpendicular polygon',
+  '9-2':'coordinate proof slope midpoint distance rectangle diagonals',
+  '10-5':'secant tangent chord intersecting arcs power of a point',
+  '11-3':'volume solid height radius pyramid cone composite',
+  '12-1':'sample space complement union intersection probabilities',
+  '12-2':'conditional given independent dependent independence two way table',
+  '12-3':'counting choose arrange factorial ncr npr permutations combinations order',
+  '12-4':'binomial frequency distribution trials outcomes success',
+  '12-5':'expected value weighted average mean payout',
+  '12-6':'fair fairness expected cost decision net gain'
+};
+const lessonIndex = topics.map(([name,page,entries],i) => {
+  const topicNumber = i + 1;
+  const items = entries.split('|').map((entry,j) => {
+    const [title,page] = entry.split('@');
+    const id = topicNumber + '-' + (j + 1);
+    const content = records.get(id);
+    const concepts = content ? content.skills.map(unit => unit.title + ' ' + unit.rule).join(' ') : referenceNotes[id] || '';
+    return { id, title, page, searchText:[id,title,aliases[id] || '',concepts,'page ' + page].join(' ') };
+  });
+  const mixed = topicReviews.get(topicNumber);
+  if (mixed) items.push({id:mixed.id,title:mixed.title,page:mixed.page,searchText:mixed.title + ' quiz checkpoint'});
+  return {topicNumber,name,page,items};
+});
+function searchCurriculum(query) {
+  const clean = value => value.toLowerCase().replace(/[–—]/g,'-').replace(/[^a-z0-9-]+/g,' ').trim();
+  const words = clean(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const matches = value => words.every(word => {
+    const text = clean(value);
+    return text.includes(word) || (word.length > 3 && word.endsWith('s') && text.includes(word.slice(0,-1)));
+  });
+  return lessonIndex.flatMap(group => {
+    const topicMatch = matches(group.name + ' topic ' + group.topicNumber);
+    const items = group.items.filter(item => matches(item.searchText) ||
+      (words.length > 1 && matches(group.name + ' ' + item.searchText)));
+    if (!topicMatch && !items.length) return [];
+    return [{...group,items}];
+  });
+}
+function showReference(item) {
+  const heading = title(item.id + ' · ' + item.title);
+  render(row(action('← Lessons', goToLessons,true)),heading,
+    node('p','Savvas enVision Geometry · p. ' + item.page,'lesson-kicker'),
+    node('h4','Quick concept guide'),
+    node('p',referenceNotes[item.id] || 'Use the worked examples and practice on this textbook page.'),
+    node('p','For the full lesson and exercises, start on page ' + item.page + ' in the textbook.'));
+  focusTitle();
+}
+function launchFromIndex(topicNumber,item) {
+  topic = topicNumber;
+  if (records.has(item.id)) start(item.id);
+  else showReference(item);
+}
+function catalogItem(topicNumber,item) {
+  const li = node('li');
+  const content = records.get(item.id);
+  const label = item.id.startsWith('review') ? item.title : item.id + ' · ' + item.title;
+  li.append(action(label, () => launchFromIndex(topicNumber,item), !content),
+    node('small','p. ' + item.page + ' · ' + (content ? score(content) : 'Quick guide + textbook')));
+  return li;
+}
+function makeSearch() {
+  const search = node('input');
+  search.type = 'search';
+  search.id = 'curriculum-query';
+  search.placeholder = 'Try slope, incircle, or 12-2';
+  search.value = searchQuery;
+  const label = node('label','Search the curriculum');
+  label.htmlFor = search.id;
+  const results = node('div',null,'curriculum-results');
+  const count = node('p',null,'lesson-kicker');
+  count.setAttribute('role','status');
+  const items = node('div');
+  results.append(count,items);
+  const paint = () => {
+    searchQuery = search.value;
+    results.hidden = !searchQuery.trim();
+    const matches = searchCurriculum(searchQuery);
+    const n = matches.reduce((sum,group) => sum + group.items.length,0);
+    count.textContent = matches.length ? n + ' matching lessons across ' + matches.length + ' topics. Choose a topic or lesson.' :
+      'No matches. Try a textbook term or lesson number.';
+    items.replaceChildren(...matches.map(group => {
+      const card = node('div',null,'curriculum-group');
+      const list = node('ul',null,'lesson-catalog');
+      group.items.forEach(item => list.append(catalogItem(group.topicNumber,item)));
+      card.append(action('Topic ' + group.topicNumber + ' · ' + group.name, () => {
+        topic = group.topicNumber;
+        searchQuery = '';
+        showTopics();
+        focusTitle();
+      },true),list);
+      return card;
+    }));
+  };
+  search.addEventListener('input',paint);
+  paint();
+  const field = node('div',null,'curriculum-search');
+  field.append(label,search,results);
+  return field;
+}
 function showTopics() {
   active = null;
   library.hidden = true;
@@ -375,26 +711,9 @@ function showTopics() {
   picker.onchange = () => { topic = Number(picker.value); showTopics(); root.querySelector('select').focus(); };
   const label = node('label','Textbook topic');
   label.htmlFor = picker.id;
-  const [name, page, entries] = topics[topic - 1];
-  const catalog = node('ul', null, 'lesson-catalog');
-  entries.split('|').forEach((entry,i) => {
-    const id = topic + '-' + (i + 1);
-    const [name, page] = entry.split('@');
-    const lesson = records.get(id);
-    const li = node('li');
-    if (lesson) {
-      const button = action(id + ' · ' + name, () => start(id));
-      li.append(button, node('small','p. ' + page + ' · ' + score(lesson)));
-    } else {
-      li.append(node('span',id + ' · ' + name), node('small','p. ' + page + ' · Textbook reference'));
-    }
-    catalog.append(li);
-  });
-  if (topic === 5) {
-    const li = node('li');
-    li.append(action(review.title, () => start(review.id)),node('small','p. 243 · ' + score(review)));
-    catalog.append(li);
-  }
+  const grouping = lessonIndex[topic - 1];
+  const catalog = node('ul',null,'lesson-catalog');
+  grouping.items.forEach(item => catalog.append(catalogItem(topic,item)));
   const notes = action('Quick reference notes', () => {
     library.hidden = !library.hidden;
     notes.setAttribute('aria-expanded', String(!library.hidden));
@@ -403,7 +722,7 @@ function showTopics() {
   notes.setAttribute('aria-controls','lessons');
   render(node('p','Companion to Savvas enVision Geometry Common Core. Choose the lesson number from class, or start with 1-1 to rebuild the basics.','lesson-intro'),
     row(action('Start with 1-1', () => { topic = 1; start('1-1'); },true), notes),
-    label, picker, title(name + ' · p. ' + page), catalog);
+    makeSearch(), label, picker, title(grouping.name + ' · p. ' + grouping.page), catalog);
 }
 function goToLessons() {
   showTopics();
@@ -470,7 +789,7 @@ function showLesson() {
   const total = lesson.skills.length ? guidedCount + quizCount : quizCount;
   const stage = state.step;
   const top = row(action('← Lessons', goToLessons,true),node('span',lesson.page ? 'Textbook p. ' + lesson.page : ''));
-  const heading = title(lesson.id === review.id ? lesson.title : lesson.id + ' · ' + lesson.title);
+  const heading = title(lesson.id.startsWith('review') ? lesson.title : lesson.id + ' · ' + lesson.title);
   const meter = node('progress');
   meter.max = total;
   meter.value = Math.min(stage, total);

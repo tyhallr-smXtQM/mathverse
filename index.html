@@ -520,6 +520,47 @@ const probabilityReview = {
 };
 const topicReviews = new Map([[5,review],[12,probabilityReview]]);
 
+
+lessons.push(
+{
+  id:'8-1', page:349, title:'Right Triangles and the Pythagorean Theorem',
+  skills:[
+    skill('Find a missing side','In a right triangle the squares of the legs add to the square of the hypotenuse. The hypotenuse is opposite the right angle.',
+      ['For legs 9 and 12, add 9² + 12² = 225.','Take the positive square root: the hypotenuse is 15.','If the hypotenuse and a leg are given, subtract the known leg’s square from the hypotenuse’s square before taking the square root.'],
+      q('A right triangle has hypotenuse 10 and one leg 6. Find the other leg.','8',['4','16','64'],'The missing leg squared is 100 − 36 = 64, so the length is 8.')),
+    skill('Classify with the converse and inequalities','Use the longest side c. If a² + b² equals c² the triangle is right. A greater sum means acute; a smaller sum means obtuse.',
+      ['Check that 5, 6, and 8 make a triangle: 5 + 6 > 8.','Compare 5² + 6² = 61 with 8² = 64.','Since 61 < 64, the angle opposite side 8 is obtuse.'],
+      q('A triangle has sides 6, 7, and 8. Is it acute, right, or obtuse?','Acute',['Right','Obtuse','These sides do not form a triangle'],'6 + 7 > 8 gives a triangle. Since 36 + 49 > 64, its largest angle is acute.')),
+    skill('Use special right-triangle ratios','The legs of a 45°–45°–90° triangle match; its hypotenuse is leg × √2. In a 30°–60°–90° triangle the sides opposite 30°, 60°, and 90° are in the ratio 1 : √3 : 2.',
+      ['For a 45°–45°–90° triangle with leg 5, the hypotenuse is 5√2.','For a 30°–60°–90° triangle with hypotenuse 14, the short leg is 7.','The long leg is 7√3. Check: 49 + 147 = 196.'],
+      q('In a 30°–60°–90° triangle, the side opposite 30° is 4. What is the hypotenuse?','8',['4√3','4√2','2'],'The hypotenuse is twice the side opposite 30°.'))
+  ],
+  quiz:[
+    q('A right triangle has legs 7 and 24. What is its hypotenuse?','25',['31','17','625'],'7² + 24² = 49 + 576 = 625, and √625 = 25.'),
+    q('What kind of triangle has side lengths 8, 15, and 17?','Right',['Acute','Obtuse','These sides do not form a triangle'],'8 + 15 > 17 and 8² + 15² = 289 = 17².'),
+    q('What is the exact length of a diagonal of a square with side 9 cm?','9√2 cm',['18 cm','81 cm','9√3 cm'],'The square’s diagonal is the hypotenuse of a 45°–45°–90° triangle with legs 9 cm.')
+  ]
+},
+{
+  id:'10-1', page:423, title:'Arcs and Sectors',
+  skills:[
+    skill('Distinguish arc measure and arc length','Arc measure is an angle. Arc length is distance along the circle. A minor arc measures the same number of degrees as its corresponding central angle.',
+      ['A central angle of 60° sweeps out 60/360 = 1/6 of the circle.','With radius 9 cm, the full circumference is 18π cm.','The minor arc length is (1/6) × 18π = 3π cm. The matching major arc measures 300°.'],
+      q('A central angle of 120° cuts off a minor arc of a circle of radius 6 cm. Find that arc’s length.','4π cm',['2π cm','12π cm','120 cm'],'Use one third of the circumference: (120/360) × 12π = 4π.')),
+    skill('Find sector and segment areas','For a sector, multiply the fraction of a full turn by πr². A circular segment between an arc and its chord can be found by subtracting the central triangle from the minor sector.',
+      ['A 90° sector in a circle of radius 4 cm is one quarter of its disk.','The sector area is (1/4)π(4²) = 4π cm².','The radii form a right triangle with area 8 cm². The minor segment has area (4π − 8) cm².'],
+      q('Find the area of a 90° sector in a circle with radius 8 cm.','16π cm²',['4π cm²','8π cm²','64π cm²'],'The disk has area 64π cm², and a 90° sector uses one quarter.')),
+    skill('Use radians as arc length divided by radius','For a central angle measured in radians, θ = s/r. Equivalently, s = rθ. One full circle measures 2π radians.',
+      ['An arc is 6 cm long in a circle with radius 4 cm.','Divide 6 by 4 to get an angle of 1.5 radians.','To check, multiply 4 × 1.5 to recover the arc length 6 cm.'],
+      q('A central angle is π/3 radians in a circle of radius 9 cm. What arc length does it cut off?','3π cm',['π/27 cm','9π cm','27π cm'],'Multiply the radius by the angle in radians: 9 × π/3 = 3π.'))
+  ],
+  quiz:[
+    q('A circle’s minor arc measures 75°. What is the corresponding major arc measure?','285°',['105°','75°','255°'],'The two arcs complete the circle, so subtract 75° from 360°.'),
+    q('A 60° sector has area 6π cm². What is the radius of its circle?','6 cm',['3 cm','12 cm','36 cm'],'A 60° sector is one sixth of the disk. The disk area is 36π cm², so the radius is 6.'),
+    q('A minor sector of radius 6 cm has central angle 90°. What is the area between its minor arc and chord?','(9π − 18) cm²',['9π cm²','(9π − 36) cm²','(18π − 9) cm²'],'Subtract the right triangle’s area 18 from the quarter-disk area 9π.')
+  ]
+});
+
 const probabilityLab = {
   id:'12-6-lab', page:544, title:'12-6 Extension · Capacity and test results',
   skills:[
@@ -622,6 +663,45 @@ const glossary = [
   ['Polyhedron','Poliedro','A solid with flat polygonal faces, joined at edges and vertices.','11-1','G27'],
   ['Postulate','Postulado','A starting statement accepted without proof in a mathematical system.','1-7','G27'],
   ['Prism','Prisma','A solid with parallel, congruent polygonal bases and parallelogram side faces. Its volume is base area times perpendicular height.','11-2','G27'],
+
+  ['AA similarity','Semejanza AA','If two pairs of corresponding angles match, the triangles have the same shape. Their side lengths need only be proportional.','7-3','321–322'],
+  ['AAS congruence','Congruencia AAL','Two corresponding angles and a corresponding side outside the angle pair determine a triangle’s size and shape.','4-4','178'],
+  ['Angle Addition Postulate','Postulado de adición de ángulos','A ray inside an angle divides it into two parts whose measures add to the whole angle.','1-1','8–9'],
+  ['Angle Bisector Theorem','Teorema de la bisectriz de un ángulo','A point on an angle bisector is equally far from the sides of the angle. In a triangle, a related proportionality theorem uses a bisector to find lengths on the opposite side.','5-1|7-5','209–210, 340'],
+  ['ASA congruence','Congruencia ALA','Two corresponding angles and the corresponding side between them determine a congruent triangle.','4-4','175–177'],
+  ['Center of dilation','Centro de dilatación','The fixed point from which all other distances are multiplied by the scale factor.','7-1','305'],
+  ['CPCTC','Partes correspondientes de triángulos congruentes','Once two triangles are proved congruent, their corresponding sides and angles can be marked congruent. Use CPCTC after the proof of congruence.','4-3|4-4','169–170'],
+  ['Diagonal','Diagonal','A polygon segment that connects two vertices that do not share a side.','6-1|6-3','249–255, 266–272'],
+  ['Hinge Theorem','Teorema de la bisagra','If two pairs of sides match between triangles, the larger included angle is opposite the longer third side.','5-5','238–240'],
+  ['Hypotenuse-leg congruence','Congruencia hipotenusa-cateto','Two right triangles are congruent if their hypotenuses match and one pair of corresponding legs match.','4-5','185–187'],
+  ['Inscribed angle','Ángulo inscrito','An angle with its vertex on a circle and sides along chords. It measures half its intercepted arc.','10-4|10-5','448–454'],
+  ['Law of Cosines','Ley de los cosenos','Use c² = a² + b² − 2ab cos C, where C is between a and b. It works for non-right triangles as well.','8-4|8-5','371–376'],
+  ['Law of Sines','Ley de los senos','In a triangle, each side length divided by the sine of its opposite angle gives the same ratio.','8-3|8-5','365–371'],
+  ['Median of a triangle','Mediana de un triángulo','A segment from a vertex to the midpoint of its opposite side. Three medians meet at the centroid.','5-3|9-2','222–224'],
+  ['Midsegment','Segmento medio','A triangle midsegment joins two side midpoints. It runs parallel to the third side and is half its length. A trapezoid midsegment is parallel to the bases and has their average length.','7-5|6-2|9-2','338–339'],
+  ['Mutually exclusive events','Sucesos mutuamente excluyentes','Events with no overlap. They cannot both occur in the same trial.','12-1','503–504'],
+  ['Orthocenter','Ortocentro','The intersection of a triangle’s altitude lines. It lies at the right-angle vertex in a right triangle.','5-3','225–226'],
+  ['Probability distribution','Distribución de probabilidades','A list, table, graph, or rule giving a probability for each possible value. The probabilities sum to 1.','12-4','G28'],
+  ['Proof','Prueba','A logical argument that uses established facts to show why a claim must be true.','1-7|1-8|9-2','G28'],
+  ['Proportion','Proporción','An equation stating that ratios are equal. For example, 2/3 = 8/12.','7-5|7-3','G29'],
+  ['Pyramid','Pirámide','A solid with a polygon base and triangular sides that meet at one apex. Its perpendicular height is measured to the plane of the base.','11-3','G29'],
+  ['Pythagorean triple','Tripleta de Pitágoras','Three positive integers satisfying a² + b² = c², such as 8, 15, and 17.','8-1|1-3','G29'],
+  ['Quadrilateral','Cuadrilátero','A polygon with four sides. Its interior angles add to 360°.','6-1|9-1','G29'],
+  ['Radian','Radián','Measure a central angle in radians by dividing the arc length by the radius. One complete turn is 2π radians.','10-1','G29'],
+  ['SAS congruence','Congruencia LAL','Two pairs of equal sides and equal angles between those sides establish congruence.','4-3|5-5','168–170'],
+  ['Secant','Secante','A line that intersects a circle at two points. An external secant length includes both the part outside the circle and the part inside it.','10-5','455–462'],
+  ['Side-Splitter Theorem','Teorema de la recta paralela a un lado del triángulo','A line parallel to one side of a triangle divides the other two sides proportionally.','7-5','338–339'],
+  ['Slope','Pendiente','The ratio of vertical change to horizontal change. A vertical line has undefined slope.','2-4|9-1|9-2','94–100, 389'],
+  ['SSS congruence','Congruencia LLL','Three corresponding pairs of equal side lengths establish triangle congruence.','4-3','170–172'],
+  ['Tangent to a circle','Tangente a un círculo','A line meeting a circle at one point, perpendicular to the radius at that point.','10-2|10-5','431–439'],
+  ['Triangle Inequality Theorem','Teorema de la desigualdad triangular','The sum of any two side lengths must be greater than the third side. A flat arrangement at equality is not a triangle.','5-4','233–234'],
+  ['Triangle Midsegment Theorem','Teorema del segmento medio de un triángulo','The segment joining two side midpoints is parallel to the third side and half its length.','7-5|9-2','338–339'],
+  ['Two-way frequency table','Tabla de frecuencias de doble entrada','A table that counts joint categories by rows and columns. For conditional probability, use the total of the requested row or column.','12-2|12-6-lab','G40'],
+  ['Uniform probability distribution','Distribución uniforme de probabilidad','A distribution where every possible value has the same probability. With four possible values, each has probability 1/4.','12-4','G40'],
+  ['Vertex','Vértice','A point where sides, edges, or rays meet. The point where two rays start is the vertex of their angle.','1-1|6-1|11-1','G40'],
+  ['Vertical angles','Ángulos opuestos por el vértice','The opposite angles formed by intersecting lines. Each opposite pair has equal measure.','1-7','51–52'],
+  ['Volume','Volumen','The three-dimensional space a solid occupies, measured in cubic units. The formula depends on the solid’s shape.','11-2|11-3|11-4','G40'],
+
   ['False positive','Falso positivo','A test indicates a condition or fault is present even though it is absent. State which group is the denominator before calculating a percentage.','12-6-lab','545'],
   ['False negative','Falso negativo','A test indicates a condition or fault is absent even though it is present. State which group is the denominator before calculating a percentage.','12-6-lab','545']
 ].sort(([a],[b]) => a.localeCompare(b,'en'));
@@ -722,6 +802,13 @@ const aliases = {
   '12-5':'expected value weighted average mean payout',
   '12-6':'fair fairness expected cost decision net gain'
 };
+const termsByLesson = new Map();
+for (const [english,spanish,,destinations] of glossary) {
+  for (const id of destinations.split('|')) {
+    if (!termsByLesson.has(id)) termsByLesson.set(id,[]);
+    termsByLesson.get(id).push(english,spanish);
+  }
+}
 const lessonIndex = topics.map(([name,page,entries],i) => {
   const topicNumber = i + 1;
   const items = entries.split('|').map((entry,j) => {
@@ -729,11 +816,11 @@ const lessonIndex = topics.map(([name,page,entries],i) => {
     const id = topicNumber + '-' + (j + 1);
     const content = records.get(id);
     const concepts = content ? content.skills.map(unit => unit.title + ' ' + unit.rule).join(' ') : referenceNotes[id] || '';
-    return { id, title, page, searchText:[id,title,aliases[id] || '',concepts,'page ' + page].join(' ') };
+    return { id, title, page, searchText:[id,title,aliases[id] || '',concepts,...(termsByLesson.get(id) || []),'page ' + page].join(' ') };
   });
   if (topicNumber === 12) items.push({
     id:probabilityLab.id,title:probabilityLab.title,page:probabilityLab.page,
-    searchText:'12-6 probability decision making overbooking capacity binomial false positive false negative detection risk'
+    searchText:['12-6 probability decision making overbooking capacity binomial false positive false negative detection risk',...(termsByLesson.get(probabilityLab.id) || [])].join(' ')
   });
   const mixed = topicReviews.get(topicNumber);
   if (mixed) items.push({id:mixed.id,title:mixed.title,page:mixed.page,searchText:mixed.title + ' quiz checkpoint'});
@@ -795,15 +882,18 @@ function termButton(entry,back) {
   return action(entry[0] + ' · ' + entry[1], () => showTerm(entry,back),true);
 }
 function showTerm(entry,back) {
-  const [english,spanish,definition,id,page] = entry;
-  const group = lessonIndex.find(topic => topic.items.some(item => item.id === id));
-  const item = group?.items.find(item => item.id === id);
+  const [english,spanish,definition,destinations,page] = entry;
   const translation = node('p',spanish,'lesson-kicker');
   translation.lang = 'es';
+  const related = node('ul',null,'lesson-catalog');
+  for (const id of destinations.split('|')) {
+    const group = lessonIndex.find(topic => topic.items.some(item => item.id === id));
+    const item = group?.items.find(item => item.id === id);
+    if (item) related.append(catalogItem(group.topicNumber,item));
+  }
   render(row(action('← Back',back,true)),title(english),translation,node('p',definition),
-    node('p','Textbook reference · p. ' + page,'lesson-kicker'),
-    ...(item ? [row(action('Open ' + (id === probabilityLab.id ? item.title : id + ' · ' + item.title),
-      () => launchFromIndex(group.topicNumber,item)))] : []));
+    node('p','Textbook reference · ' + page,'lesson-kicker'),
+    node('h4','Related lessons'),related);
   focusTitle();
 }
 function showGlossary(query = '') {

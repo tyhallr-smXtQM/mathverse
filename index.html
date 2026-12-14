@@ -66,6 +66,13 @@ body.playing main{max-width:none;height:100%;display:block;padding:0}
 .curriculum-search{margin:12px 0}
 .curriculum-search input{display:block;width:100%;padding:9px;border:1px solid #b8a4cb;border-radius:8px;font:inherit}
  .lesson-data{border-collapse:collapse;width:min(100%,430px);margin:8px 0;font-size:.86rem}
+.question-visual{width:min(100%,430px);margin:8px 0 14px;background:#faf7ff;border:1px solid #dfd4ee;border-radius:12px;overflow:hidden}
+.question-visual canvas{display:block;width:100%;height:auto}
+.question-visual figcaption{padding:0 10px 7px;color:#665782;font-size:.75rem;text-align:center}
+.question-visual .lesson-data{margin:0;width:100%}
+.visual-items{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px}
+.visual-chip{background:#eee5fb;color:#342448;border-radius:7px;padding:5px 9px;font-weight:650;font-size:.87rem;text-align:center}
+.visual-arrow{color:#633ba0}
 .lesson-data caption{text-align:left;font-weight:700;margin-bottom:4px}
 .lesson-data td,.lesson-data th{padding:4px 6px;border:1px solid #d7cbe6;text-align:center}
 .lesson-data th{background:#f3ebfa}
@@ -144,6 +151,7 @@ el('glhint').onclick=()=>{if(!used&&!done){record.hints++;used=true;persist()}el
 })();
 </script><script>(()=>{const e=id=>document.getElementById(id),keys=['geo5-v1','mathverse-lab-v1','mv-rush-v1','mv-story-v1','mv-learn-v1'];let rev=null,name=null,last='',busy=false;const status=t=>e('mvstatus').textContent=t;function snapshot(){let p={};for(let k of keys){let v=localStorage.getItem(k);if(v)p[k]=JSON.parse(v)}return p}async function api(path,method='GET',body){let r=await fetch('/api/'+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}function active(n){name=n;e('mvlogin').hidden=!!n;e('mvactive').hidden=!n;e('mvwho').textContent=n?'Signed in as '+n:''}async function load(ask=true){let d=await api('progress');if(ask&&!confirm('Replace progress on this device with cloud progress?'))return;for(let k of keys){if(d.progress[k])localStorage.setItem(k,JSON.stringify(d.progress[k]));else localStorage.removeItem(k)}sessionStorage.setItem('mv_loaded',d.name);location.reload()}async function save(){if(!name||busy)return;busy=true;try{let p=snapshot(),d=await api('progress','PUT',{progress:p,revision:rev});rev=d.revision;last=JSON.stringify(p);status('Cloud saved.')}catch(x){status(x.message)}finally{busy=false}}async function login(create){try{let d=await api('account','POST',{name:e('mvname').value,password:e('mvpass').value,create});e('mvpass').value='';let p=await api('progress');rev=p.revision;active(d.name);if(create){if(confirm('Copy current device progress into this new profile?')){sessionStorage.setItem('mv_loaded',name);await save()}else await load(false)}else await load(false)}catch(x){status(x.message)}}e('mvin').onclick=()=>login(false);e('mvcreate').onclick=()=>login(true);e('mvsave').onclick=()=>save();e('mvload').onclick=()=>load().catch(x=>status(x.message));e('mvout').onclick=async()=>{try{await api('logout','POST',{});sessionStorage.removeItem('mv_loaded');for(let k of keys)localStorage.removeItem(k);location.reload()}catch(x){status(x.message)}};api('progress').then(d=>{rev=d.revision;active(d.name);last=JSON.stringify(snapshot());if(sessionStorage.getItem('mv_loaded')!==d.name){load(false);return}status('Cloud connected. Save manually or automatically while this page is open.')}).catch(()=>{});setInterval(()=>{if(name&&sessionStorage.getItem('mv_loaded')===name&&JSON.stringify(snapshot())!==last)save()},5000)})();</script><script type="module">
 
+import {makeQuestionVisual, questionReference} from './lesson-visuals.js?v=1';
 const q = (prompt, answer, distractors, why) => ({prompt, answer, distractors, why});
 const skill = (title, rule, steps, check) => ({title, rule, steps, check});
 const lessons = [
@@ -1774,7 +1782,9 @@ function ask(item, state, stage, guided, heading, total) {
     feedback.replaceChildren(node('strong',unit.rule),example);
   },true) : null;
   const table = guided ? lessonTable(active.skills[Math.floor(stage / 2)].table) : [];
-  return [heading,prompt,...table,group,feedback,row(next,...(support ? [support] : []))];
+  const itemIndex = guided ? Math.floor(stage / 2) : active.skills.length + stage - active.skills.length * 2;
+  const visual = makeQuestionVisual(questionReference(active.id,itemIndex), item.prompt);
+  return [heading,prompt,...(visual ? [visual] : []),...table,group,feedback,row(next,...(support ? [support] : []))];
 }
 function showLesson() {
   const state = progress();

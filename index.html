@@ -706,6 +706,700 @@ const glossary = [
   ['False negative','Falso negativo','A test indicates a condition or fault is absent even though it is present. State which group is the denominator before calculating a percentage.','12-6-lab','545']
 ].sort(([a],[b]) => a.localeCompare(b,'en'));
 
+
+// Original worked examples and assessments, aligned to the textbook lesson catalog.
+lessons.push(
+{
+  id:"1-2", page:13, title:"Basic Constructions",
+  skills:[
+    skill("Copy a segment","A compass transfers a length without measuring it on a ruler.",
+      ["Draw a ray from P. Open the compass to span the original segment AB.","Keep that opening fixed and place the compass point at P.","Mark Q where the arc crosses the ray. PQ and AB have the same length."],
+      q("What guarantees PQ matches AB?","The compass opening stayed fixed.",["The rays point in the same direction.","P is the midpoint of AB.","The arcs have different radii."],"The mark lies exactly one compass span from P, and that span was set to AB.")),
+    skill("Construct a perpendicular bisector","The intersections of matching arcs centered at the endpoints are equally far from those endpoints.",
+      ["Open the compass wider than half of AB. Draw arcs above and below AB from A.","Keep the opening fixed and draw intersecting arcs from B. Name the two crossings X and Y.","Draw XY with a straightedge. It passes through the midpoint of AB at 90°."],
+      q("What do the two arc intersections have in common?","Each is equally far from A and B.",["Each is the midpoint of AB.","Each lies on segment AB.","Each is closer to A than B."],"Each crossing belongs to both equal-radius circles."))
+  ],
+  quiz:[
+    q("Why must the compass opening exceed half the segment length?","The two equal-radius arcs must cross at two distinct points.",["The opening must equal AB.","A smaller opening produces three crossings.","The midpoint otherwise moves toward A."],"At half the segment length the circles only touch; any smaller radius leaves them apart."),
+    q("To copy an angle, what should be transferred after drawing equal-radius arcs at both vertices?","The chord distance between the original arc’s intersections with the angle sides.",["The length of the longer original ray.","The distance between the two vertices.","Half the arc radius."],"Matching the radii and the chord makes matching triangles, so the copied opening is the same."),
+    q("After drawing an arc from an angle’s vertex to mark both rays, what is the next step in constructing its bisector?","Draw equal-radius arcs from the two ray marks so they intersect inside the angle.",["Connect the two ray marks and stop.","Draw arcs from the vertex with two different radii.","Extend one ray until it meets the other."],"The interior crossing is equally far from the two marks. The ray from the vertex through it splits the angle.")
+  ]
+},
+{
+  id:"1-4", page:27, title:"Inductive Reasoning",
+  skills:[
+    skill("Make a conjecture from a pattern","Inductive reasoning uses observations to suggest a rule that still needs proof.",
+      ["List the terms 4, 7, 10, and 13.","The difference between consecutive terms is 3.","If that pattern continues, predict 16 next. Other rules can fit the same four observations."],
+      q("If the pattern 2, 6, 18, 54 continues by the same multiplication rule, what comes next?","162",["58","108","216"],"Each term is three times the previous term, and 54 × 3 = 162.")),
+    skill("Look for a counterexample","A single counterexample can disprove a claim about every member of a set.",
+      ["Test the claim “Every multiple of 3 is odd.”","Pick 6. It is a multiple of 3 because 6 = 3 × 2.","It is even, so the claim has a counterexample."],
+      q("Which number disproves “Every multiple of 4 is a multiple of 8”?","12",["8","16","24"],"12 is divisible by 4, but it is not divisible by 8."))
+  ],
+  quiz:[
+    q("If 1, 4, 9, 16 follows the square-number pattern, what is next?","25",["20","24","32"],"The terms are 1², 2², 3², and 4². The next square is 5² = 25."),
+    q("Which shape disproves “Every rectangle has four equal sides”?","A 3-by-5 rectangle",["A square","An equilateral triangle","A rhombus with no right angles"],"The 3-by-5 rectangle meets the hypothesis and fails to have four equal sides."),
+    q("A claim holds for the first five values tested. What can you conclude from those tests alone?","The evidence supports a conjecture.",["The claim is proved for all values.","The claim must fail on the sixth value.","The converse is proved."],"Checking five examples cannot rule out later counterexamples.")
+  ]
+},
+{
+  id:"1-5", page:35, title:"Conditional Statements",
+  skills:[
+    skill("Identify the if and then parts","A conditional has a hypothesis after “if” and a conclusion after “then.”",
+      ["Take “If an angle measures 90°, then it is a right angle.”","The hypothesis is that the angle measures 90°.","The conclusion is that the angle is a right angle."],
+      q("In “If a figure is a square, then it has four sides,” what is the conclusion?","It has four sides.",["It is a square.","It is a figure.","Having four sides makes it a square."],"The conclusion is what the statement asserts when the hypothesis is met.")),
+    skill("Build related statements","For P → Q, the converse is Q → P, the inverse is not P → not Q, and the contrapositive is not Q → not P.",
+      ["Start with “If an integer is divisible by 6, then it is divisible by 3.”","The converse says “If divisible by 3, then divisible by 6.” The number 9 disproves it.","The contrapositive says “If not divisible by 3, then not divisible by 6.” This follows from the original."],
+      q("Which statement is logically equivalent to a conditional?","Its contrapositive",["Its converse","Its inverse","Its hypothesis alone"],"A conditional and its contrapositive always have the same truth value."))
+  ],
+  quiz:[
+    q("What is the converse of “If it is a square, then it is a rectangle”?","If it is a rectangle, then it is a square.",["If it is not a square, then it is not a rectangle.","If it is not a rectangle, then it is not a square.","If it is a square, then it is a rectangle."],"To form a converse, swap the hypothesis and conclusion without negating either."),
+    q("What is the inverse of “If a number is divisible by 10, then it is even”?","If it is not divisible by 10, then it is not even.",["If it is not even, then it is not divisible by 10.","If it is even, then it is divisible by 10.","If it is divisible by 10, then it is not even."],"The inverse negates both parts and leaves them in the same order."),
+    q("Which condition lets you write P if and only if Q?","Both P → Q and Q → P are true.",["Only P → Q is known to be true.","Only Q → P is known to be true.","P and Q are never both true."],"A biconditional asserts the implication in both directions.")
+  ]
+},
+{
+  id:"1-6", page:43, title:"Deductive Reasoning",
+  skills:[
+    skill("Use the Law of Detachment","When P → Q is true and P is true, Q follows.",
+      ["Use the rule “If a figure is a square, then all its sides are equal.”","Figure K is given to be a square.","Therefore all sides of K are equal. A figure with four equal sides need not be a square."],
+      q("If the printer is online, it accepts jobs. The printer is online. What follows?","It accepts jobs.",["It is out of paper.","Accepting jobs always proves the printer is online.","The rule cannot be used."],"The hypothesis is established, so the stated consequence follows.")),
+    skill("Chain rules with the Law of Syllogism","If P → Q and Q → R, you can conclude P → R.",
+      ["A square implies a rectangle.","A rectangle implies a parallelogram.","Link the two: a square implies a parallelogram."],
+      q("If A implies B and B implies C, what can you conclude?","A implies C.",["C implies A.","B implies A.","A and C are equivalent."],"The conclusion of the first rule matches the hypothesis of the next."))
+  ],
+  quiz:[
+    q("If it is a right triangle, it has a 90° angle. Triangle R is right. Which rule yields the 90° angle?","Law of Detachment",["Law of Syllogism","Counterexample","Angle Addition Postulate"],"The conditional and its hypothesis are both given."),
+    q("If an integer is divisible by 12, it is divisible by 4. A number is divisible by 4. Can you conclude it is divisible by 12?","No. Only the conclusion is established.",["Yes, by detachment.","Yes, by syllogism.","No, because every multiple of 4 is odd."],"For instance 8 is divisible by 4 but not by 12. The converse is not guaranteed."),
+    q("If two lines are perpendicular, they form a right angle. If an angle is right, it measures 90°. What follows?","Perpendicular lines form a 90° angle.",["Any 90° angle is formed by parallel lines.","Any two intersecting lines are perpendicular.","Every angle formed by two lines is right."],"Chaining the two conditionals connects perpendicular lines to a 90° angle.")
+  ]
+},
+{
+  id:"1-7", page:51, title:"Writing Proofs",
+  skills:[
+    skill("Justify every line of a proof","Each statement in a proof needs a reason, such as a given, a definition, or a property of equality.",
+      ["Given B is between A and C, AB = 7, and BC = 7.","Use segment addition: AC = AB + BC.","Substitute the givens to get AC = 14."],
+      q("In the example, what justifies replacing AB + BC with 7 + 7?","Substitution",["Reflexive property","An angle postulate","An assumption from the sketch"],"Each quantity is replaced by an equal quantity given in the problem.")),
+    skill("Use an angle-pair theorem","Vertical angles match because each makes a linear pair with the same neighboring angle.",
+      ["Intersect two lines. Opposite angles 1 and 3 each are adjacent to angle 2.","Write m∠1 + m∠2 = 180° and m∠3 + m∠2 = 180°.","Set the sums equal and subtract m∠2 from both sides to conclude m∠1 = m∠3."],
+      q("What justifies that each linear pair in the proof totals 180°?","The outer rays form a straight line.",["The two opposite angles look equal.","All pairs at intersections total 90°.","The angles have equal labels."],"Opposite outer rays create a straight angle, so each adjacent pair is supplementary."))
+  ],
+  quiz:[
+    q("M is the midpoint of PQ. Which reason justifies PM = MQ?","Definition of midpoint",["Segment Addition Postulate alone","Vertical Angles Theorem","Law of Syllogism"],"A midpoint divides a segment into two equal lengths."),
+    q("If x + 35 = y + 35, which move justifies x = y?","Subtract 35 from both sides.",["Divide both sides by 35.","Add x to both sides.","Replace y with 35."],"Subtracting equal amounts preserves equality."),
+    q("At an intersection, a pair of opposite angles has measures 3x and x + 40. Find x.","20",["10","35","60"],"Vertical angles are equal, so 3x = x + 40. Then 2x = 40.")
+  ]
+},
+{
+  id:"1-8", page:58, title:"Indirect Proof",
+  skills:[
+    skill("Assume the opposite claim","In a proof by contradiction, assume the claim is false and derive an impossibility using the givens.",
+      ["Claim: two odd integers have an even sum. Suppose their sum is odd.","Write them as 2m + 1 and 2n + 1. Their sum is 2(m + n + 1).","That sum is divisible by 2, contradicting the assumption. Therefore it is even."],
+      q("To prove “x is not even” by contradiction, what should you initially assume?","x is even.",["x is not even.","x is positive.","x is zero."],"Begin by assuming the negation of the conclusion you want to prove.")),
+    skill("Contradict an established fact","A contradiction must conflict with a given or a result already established.",
+      ["A triangle contains an angle of 110°. Claim: it cannot have a second obtuse angle.","Suppose another angle exceeds 90°. Those two angles already total more than 200°.","This contradicts the 180° triangle sum. A second obtuse angle is impossible."],
+      q("Which fact is contradicted when two triangle angles already total above 180°?","The triangle angle-sum theorem",["The definition of a rectangle","The midpoint formula","The reflexive property"],"All three positive interior angles in a Euclidean triangle must sum to 180°."))
+  ],
+  quiz:[
+    q("To prove at least one of three boxes contains 6 or more items, what is the negation?","Every box contains at most 5 items.",["Exactly one box contains 6 items.","Every box contains 6 or more items.","At least one box contains 5 items."],"Negating “at least one” requires every box to fail the stated condition."),
+    q("There are 17 items across three boxes. If each held at most 5, what is the largest possible total?","15",["16","17","20"],"Three boxes with at most five items each can contain at most 3 × 5 = 15."),
+    q("What do you do after the negated claim forces a contradiction with a given fact?","Reject the assumption and accept the original claim.",["Reject the given fact.","Accept both the claim and its negation.","Conclude any related claim also holds."],"A valid deduction to an impossibility shows the assumed negation cannot hold.")
+  ]
+},
+{
+  id:"2-1", page:71, title:"Properties of Parallel Lines",
+  skills:[
+    skill("Spot corresponding angles","A transversal cuts two lines. Corresponding angles occupy the same corner of each crossing.",
+      ["Draw two horizontal parallel lines and cross them with a slanted transversal.","Mark the upper-right angle at the first crossing as 64°.","The upper-right angle at the second crossing is also 64°."],
+      q("A corresponding angle to a 118° angle lies at the other intersection of a transversal with parallel lines. What is its measure?","118°",["62°","90°","236°"],"Corresponding angles of parallel lines match in measure.")),
+    skill("Use alternate and same-side angles","With parallel lines, alternate interior angles are equal and same-side interior angles are supplementary.",
+      ["Identify an interior angle of 72° between the lines.","The interior angle on the opposite side of the transversal at the other crossing is 72°.","The interior angle on the same side at that crossing is 180° − 72° = 108°."],
+      q("One of two same-side interior angles formed by parallel lines is 126°. Find the other.","54°",["126°","64°","36°"],"The two sum to 180°, so subtract 126° from 180°."))
+  ],
+  quiz:[
+    q("For parallel lines, an alternate interior angle pairs with a 53° angle. Find its measure.","53°",["127°","37°","106°"],"Alternate interior angles across the transversal are congruent."),
+    q("Corresponding angles formed by parallel lines measure (4x + 6)° and (6x − 14)°. Find x.","10",["20","4","5"],"Set the expressions equal to get 20 = 2x."),
+    q("Same-side interior angles formed by parallel lines measure 3x° and (2x + 30)°. Find x.","30",["36","10","42"],"Their sum is 180°. Thus 5x + 30 = 180 and x = 30.")
+  ]
+},
+{
+  id:"2-2", page:78, title:"Proving Lines Parallel",
+  skills:[
+    skill("Use the corresponding-angle converse","When corresponding angles made by a transversal match, the two lines must be parallel.",
+      ["Sketch two lines cut by a transversal.","The upper-left angle at each crossing measures 71°.","They occupy corresponding positions and are equal, so the lines are parallel."],
+      q("Corresponding angles are 63° and 63°. What can you conclude about the two lines they lie on?","The lines are parallel.",["The lines meet at 90°.","The lines cross at 63°.","No conclusion follows."],"Equal corresponding angles satisfy the converse of the corresponding angles theorem.")),
+    skill("Prove parallelism using supplements","If same-side interior angles along a transversal sum to 180°, the lines are parallel.",
+      ["Mark two angles between the candidate lines and on the same side of a transversal.","Suppose the angles are 107° and 73°.","Their sum is 180°, so the lines are parallel."],
+      q("Same-side interior angles are 95° and 80°. Are the lines parallel?","No, those measures do not sum to 180°.",["Yes, both angles are interior.","Yes, the difference is 15°.","There is not enough information."],"The sum is 175°. If the lines were parallel it would have to be 180°."))
+  ],
+  quiz:[
+    q("Two alternate interior angles are both 41°. Which relationship follows?","The cut lines are parallel.",["The cut lines are perpendicular.","The transversal is parallel to one line.","The cut lines are the same line."],"The alternate interior-angle converse applies to the two distinct lines."),
+    q("Corresponding angles are (3x + 5)° and (5x − 19)°. For what x will the lines be parallel?","12",["7","24","17"],"Require equality: 3x + 5 = 5x − 19, so 2x = 24."),
+    q("Which pair proves parallel lines when the angles are same-side interior?","112° and 68°",["89° and 89°","61° and 61°","100° and 70°"],"Only 112 + 68 equals 180.")
+  ]
+},
+{
+  id:"2-3", page:86, title:"Parallel Lines and Triangles",
+  skills:[
+    skill("Find a triangle’s third angle","A parallel through one vertex transfers the other two angles by alternate interior-angle relationships, making three adjacent angles on a straight line.",
+      ["The angles of a triangle total 180°.","If the first two are 48° and 67°, they add to 115°.","Subtract from 180° to find the third angle, 65°."],
+      q("Two angles are 35° and 75°. Find the third.","70°",["110°","40°","80°"],"Subtract 35 + 75 = 110 from 180.")),
+    skill("Find an exterior angle","A triangle exterior angle equals the sum of the two nonadjacent interior angles.",
+      ["Extend one side through a vertex.","If the remote angles are 35° and 82°, their sum is 117°.","The adjacent interior angle is 63°, and 63° + 117° is a straight angle."],
+      q("An exterior angle is 125° and one remote angle is 48°. Find the other remote angle.","77°",["55°","173°","67°"],"The two remote angles total 125°, so subtract 48°."))
+  ],
+  quiz:[
+    q("The angles are x°, 2x°, and 3x°. Find the largest.","90°",["30°","60°","120°"],"6x = 180 gives x = 30. The largest is 3x = 90."),
+    q("An interior angle is 112°. Find its adjacent exterior angle.","68°",["112°","58°","248°"],"The adjacent pair is supplementary, so 180 − 112 = 68."),
+    q("An exterior angle is (3x + 8)°. Its remote interior angles are x° and 58°. Find x.","25",["22","33","50"],"Set 3x + 8 = x + 58, so 2x = 50.")
+  ]
+},
+{
+  id:"2-4", page:93, title:"Slopes of Parallel and Perpendicular Lines",
+  skills:[
+    skill("Compare slopes for parallelism","Distinct nonvertical lines are parallel when their slopes are equal. Two distinct vertical lines are also parallel.",
+      ["Line AB goes from (1,2) to (5,4). Its slope is 2/4 = 1/2.","Line CD goes from (0,−3) to (2,−2). Its slope is 1/2.","Their slopes match and the y-intercepts differ, so the lines are parallel."],
+      q("What slope is parallel to y = −3x + 7?","−3",["3","1/3","−1/3"],"A distinct nonvertical parallel line has the same slope.")),
+    skill("Choose a perpendicular slope","The slopes of nonvertical perpendicular lines multiply to −1. Horizontal and vertical lines are perpendicular to each other.",
+      ["Start with a line of slope 2/3.","Invert and change sign to obtain −3/2.","Check: (2/3)(−3/2) = −1."],
+      q("Which line is perpendicular to x = 4?","y = −2",["x = −2","y = 4x","y = x − 2"],"The line x = 4 is vertical; y = −2 is horizontal."))
+  ],
+  quiz:[
+    q("Find the slope through (−2,1) and (4,−2).","−1/2",["1/2","−2","2"],"The changes are −3 in y and 6 in x, so the slope is −3/6."),
+    q("What slope is perpendicular to a line of slope −4/5?","5/4",["−5/4","4/5","−4/5"],"Multiply (−4/5)(5/4) to obtain −1."),
+    q("Which line through (2,1) is parallel to y = 3x − 4?","y = 3x − 5",["y = −3x + 7","y = 3x + 1","y = x − 1"],"Use slope 3. Substituting the point into y = 3x + b gives b = −5.")
+  ]
+},
+{
+  id:"3-1", page:107, title:"Reflections",
+  skills:[
+    skill("Reflect across a coordinate axis","A reflection preserves distances. Points and their images are at equal perpendicular distances from the mirror line on opposite sides.",
+      ["Reflect P(3,−2) over the y-axis.","Keep the vertical coordinate −2 because the horizontal distance is what changes side.","Change x from 3 to −3, giving P′(−3,−2)."],
+      q("Reflect (−4,7) across the x-axis.","(−4,−7)",["(4,7)","(7,−4)","(4,−7)"],"The horizontal coordinate stays fixed; the vertical coordinate changes sign.")),
+    skill("Reflect across a shifted mirror","For x = a, move horizontally to the other side by the same distance. Points on the mirror stay fixed.",
+      ["Reflect (1,4) across x = 3.","The point lies 2 units left of x = 3.","Move 2 units right of the mirror to x = 5. The result is (5,4)."],
+      q("Reflect (8,−1) across x = 5.","(2,−1)",["(−8,−1)","(5,−1)","(2,1)"],"The point is 3 units to the right of the mirror. Its image is 3 units to the left."))
+  ],
+  quiz:[
+    q("Reflect (−2,6) across the y-axis.","(2,6)",["(−2,−6)","(6,−2)","(2,−6)"],"Only x changes sign in a y-axis reflection."),
+    q("Which point stays fixed when reflected across y = 2?","(4,2)",["(2,4)","(2,0)","(0,4)"],"A fixed point lies on the mirror and must have y = 2."),
+    q("What are the coordinates of (3,−5) reflected across y = x?","(−5,3)",["(−3,5)","(5,−3)","(3,5)"],"Reflection over y = x swaps the two coordinates.")
+  ]
+},
+{
+  id:"3-2", page:115, title:"Translations",
+  skills:[
+    skill("Apply a translation vector","A translation adds the same horizontal and vertical change to every point.",
+      ["Move (2,−3) left 4 and up 5.","Add −4 to x and +5 to y.","The image is (−2,2). The same move applies to every vertex."],
+      q("Translate (−1,6) by (3,−5).","(2,1)",["(−4,11)","(3,−5)","(−2,1)"],"Add component by component: −1 + 3 = 2 and 6 − 5 = 1.")),
+    skill("Infer and combine translations","Subtract original coordinates from image coordinates to find the translation. Combining translations adds their vectors.",
+      ["P(−3,2) moves to P′(1,−2), so the vector is (4,−4).","Follow that with a move of (−2,7).","The combined movement is (2,3), making the final P image (−1,5)."],
+      q("What translation takes (2,5) to (−1,9)?","(−3,4)",["(3,−4)","(1,14)","(−1,9)"],"Compute image minus original in each coordinate."))
+  ],
+  quiz:[
+    q("Translate (4,−2) left 7 and down 3.","(−3,−5)",["(11,1)","(−3,1)","(7,−5)"],"Apply the vector (−7,−3)."),
+    q("Combine vectors (5,−1) and (−2,4).","(3,3)",["(7,−5)","(3,−5)","(−3,3)"],"Add the x- and y-components separately."),
+    q("A triangle has a side 9 units long. How long is the image side after a translation?","9 units",["The length of the translation vector","18 units","It depends on the direction."],"A translation preserves distances and does not change size.")
+  ]
+},
+{
+  id:"3-3", page:123, title:"Rotations",
+  skills:[
+    skill("Rotate 90° about the origin","For a 90° counterclockwise turn, (x,y) becomes (−y,x). For a clockwise turn, it becomes (y,−x).",
+      ["Start at (3,1). Its position is 3 right and 1 up.","After a counterclockwise quarter-turn, right maps to up and up maps to left.","The image is (−1,3)."],
+      q("Rotate (−2,5) 90° counterclockwise about the origin.","(−5,−2)",["(5,2)","(2,−5)","(5,−2)"],"Apply (x,y) → (−y,x): (−5,−2).")),
+    skill("Rotate about a point other than the origin","First subtract the center, rotate the resulting vector, then add the center back.",
+      ["Rotate (6,3) 180° about (2,1).","Its relative vector is (4,2). A half-turn sends that vector to (−4,−2).","Add the center: (2,1) + (−4,−2) = (−2,−1)."],
+      q("Rotate (5,2) 180° about (3,2).","(1,2)",["(−5,−2)","(7,2)","(1,−2)"],"The point moves from 2 units right of the center to 2 units left."))
+  ],
+  quiz:[
+    q("Rotate (4,−3) 90° clockwise about the origin.","(−3,−4)",["(3,4)","(−4,3)","(4,3)"],"The clockwise rule is (x,y) → (y,−x)."),
+    q("Rotate (−6,2) 180° about the origin.","(6,−2)",["(6,2)","(2,−6)","(−6,−2)"],"A half-turn negates both coordinates."),
+    q("Which quantity must stay the same in any rotation?","The distance from a point to the center",["Each point’s x-coordinate","Each point’s y-coordinate","The direction from the center to each point"],"Rotation changes direction by the specified angle but keeps the radius fixed.")
+  ]
+},
+{
+  id:"3-4", page:131, title:"Classification of Rigid Motion",
+  skills:[
+    skill("Identify motions from their effects","Translations use one displacement, reflections reverse orientation, and nontrivial rotations turn around a fixed center without reversing orientation.",
+      ["Compare A(1,1) → A′(4,−1) and B(2,3) → B′(5,1).","Both shifts are (3,−2). A third non-collinear vertex also moves by (3,−2).","The entire triangle moves by one vector, so this is a translation."],
+      q("A nontrivial rigid motion has a line of fixed points and reverses orientation. Which is it?","Reflection",["Translation","Rotation","Glide reflection"],"Reflection fixes every point on its mirror line. A nonzero glide has no fixed points.")),
+    skill("Compose motions","Apply the second motion to the image made by the first. Order can matter.",
+      ["Reflect (2,3) across the x-axis to get (2,−3).","Translate it four units along that axis to get (6,−3).","A reflection followed by a nonzero slide parallel to its mirror is a glide reflection."],
+      q("Reflect (−1,4) over the y-axis, then move up 3. What is the result?","(1,7)",["(−1,7)","(1,1)","(−4,4)"],"Reflection gives (1,4), and translation increases its y-coordinate to 7."))
+  ],
+  quiz:[
+    q("A figure’s image preserves distances but reverses clockwise ordering. Which motion could do this?","Reflection",["Translation alone","Rotation alone","A dilation of factor 2"],"A reflection preserves lengths and reverses orientation."),
+    q("Reflect (2,1) over x = 0 and then over x = 3. What is its image?","(8,1)",["(4,1)","(−8,1)","(2,−1)"],"The first image is (−2,1). Reflecting it across x = 3 sends x to 8."),
+    q("Translate (1,2) right 3 first, then reflect over the y-axis. What is the result?","(−4,2)",["(2,2)","(4,−2)","(−2,2)"],"Translation gives (4,2). Reflecting that result negates its x-value.")
+  ]
+},
+{
+  id:"3-5", page:138, title:"Symmetry",
+  skills:[
+    skill("Identify reflection symmetry","A line of symmetry reflects the entire figure onto itself. Test points or edges in pairs across the line.",
+      ["For a nonsquare rectangle, draw both lines through its center parallel to its sides.","Each line pairs opposite corners and swaps entire matching edges.","A diagonal would swap adjacent unequal edges, so neither diagonal is a line of symmetry."],
+      q("How many reflection axes does a nonsquare rectangle have?","2",["0","1","4"],"Only the two lines through the center parallel to the sides work.")),
+    skill("Find rotational symmetry","Find the smallest positive turn that maps the shape onto itself. For a regular n-gon it is 360°/n.",
+      ["A regular pentagon has five equally spaced vertices.","A turn that sends one vertex to the next moves through 360° ÷ 5 = 72°.","Each further multiple of 72° also preserves the figure."],
+      q("What is the least positive rotational symmetry angle of a regular octagon?","45°",["22.5°","60°","90°"],"Divide a full 360° turn by 8."))
+  ],
+  quiz:[
+    q("How many reflection axes does an equilateral triangle have?","3",["1","2","6"],"Each vertex-to-opposite-midpoint line reflects the triangle onto itself."),
+    q("What is the smallest positive rotational symmetry angle of a nonsquare rectangle?","180°",["90°","45°","60°"],"A quarter-turn swaps its longer and shorter directions. A half-turn preserves both."),
+    q("A figure has point symmetry about O. Which transformation is guaranteed?","A 180° rotation about O maps it onto itself.",["Reflection across every line through O maps it onto itself.","A 90° rotation about O maps it onto itself.","Every translation preserves it."],"Point symmetry is exactly symmetry under a half-turn about the point.")
+  ]
+},
+{
+  id:"4-1", page:151, title:"Congruence",
+  skills:[
+    skill("Read corresponding vertices","The order of a congruence statement tells you which vertices match.",
+      ["Given △ABC ≅ △PQR, match A with P, B with Q, and C with R.","Then side AC matches side PR and angle B matches angle Q.","If AC = 11, then PR = 11 even if the figures are drawn at different orientations."],
+      q("Given △DEF ≅ △XYZ, which side matches EF?","YZ",["XY","XZ","DE"],"E pairs with Y and F pairs with Z.")),
+    skill("Connect congruence and rigid motions","A reflection, rotation or translation, or a sequence of them, preserves all lengths and angles.",
+      ["Start with a triangle and reflect it across the y-axis.","Translate the reflected triangle 2 units upward.","The final image is congruent to the original because each move preserves lengths and angles."],
+      q("Which move guarantees congruence to the original?","Rotate by 37° about a point.",["Dilate by a factor of 3.","Double only the horizontal coordinates.","Move one vertex while holding the others fixed."],"A rotation is a rigid motion, so it preserves lengths and angles."))
+  ],
+  quiz:[
+    q("Given △JKL ≅ △RST, which angle matches ∠L?","∠T",["∠R","∠S","∠J"],"The last vertex of each congruence statement corresponds."),
+    q("Two congruent triangles have matching sides 2x + 3 and 15. What is x?","6",["9","12","3"],"Set 2x + 3 = 15 and solve."),
+    q("A triangle is enlarged by a scale factor of 2. Why is the image not congruent?","The corresponding side lengths doubled.",["The angles all doubled.","The triangles cannot have the same shape.","The image must have four sides."],"Congruent figures have matching lengths, not just matching angles.")
+  ]
+},
+{
+  id:"4-2", page:159, title:"Isosceles and Equilateral Triangles",
+  skills:[
+    skill("Use equal sides to identify equal base angles","In an isosceles triangle, angles opposite the two equal sides are equal.",
+      ["Let AB = AC, and let ∠A = 46°.","Angles B and C match and total 180° − 46° = 134°.","Each base angle is 67°."],
+      q("A triangle with AB = AC has ∠B = 58°. Find ∠A.","64°",["58°","122°","116°"],"C also measures 58°, leaving 180° − 116° = 64°.")),
+    skill("Use the converse or recognize an equilateral triangle","Equal angles have equal opposite sides. Three equal angles each measure 60° and imply three equal sides.",
+      ["A triangle has two angles measuring 60°.","The remaining angle is 180° − 120° = 60°.","The equal angles have equal opposite sides, so the triangle is equilateral."],
+      q("In △XYZ, if ∠X = ∠Z, which sides must match?","YZ and XY",["XZ and XY","XZ and YZ","All three sides"],"The sides opposite X and Z are YZ and XY, respectively."))
+  ],
+  quiz:[
+    q("An isosceles triangle has a 38° vertex angle between equal sides. Find a base angle.","71°",["38°","142°","52°"],"The two equal angles share 180° − 38° = 142°."),
+    q("An equilateral triangle has perimeter 27 cm. How long is each side?","9 cm",["13.5 cm","27 cm","81 cm"],"The three equal sides share 27 cm equally."),
+    q("A triangle has an angle of 100° and an angle of 40°. What must be true?","It is isosceles.",["It is equilateral.","It is right.","All its sides are different."],"The third angle is 40°, so the sides opposite the 40° angles match.")
+  ]
+},
+{
+  id:"4-3", page:169, title:"Proving and Applying SAS and SSS",
+  skills:[
+    skill("Check SSS","Three matching pairs of side lengths fix the size and shape of a triangle.",
+      ["One triangle has side lengths 4, 6, 7. A differently oriented triangle has lengths 7, 4, 6.","Pair equal lengths rather than sides by position on the page.","All three pairs match, so SSS establishes congruence."],
+      q("Which set is congruent by SSS to a triangle with sides 5, 7, and 9?","9, 5, 7",["5, 7, 8","10, 14, 18","5, 5, 9"],"The same three lengths appear, just in a different order.")),
+    skill("Check SAS and the included angle","SAS requires the known angle to lie between the two known sides.",
+      ["Suppose AB = DE, AC = DF, and ∠A = ∠D.","AB and AC meet at A. DE and DF meet at D.","The matching angles are included, so △ABC ≅ △DEF by SAS."],
+      q("If XY and XZ are the known sides, which angle must match for SAS?","∠YXZ",["∠XYZ","∠XZY","Any angle in the triangle"],"The included angle is at X, where the two known sides meet."))
+  ],
+  quiz:[
+    q("Two triangles share a side. Why can that side count as a congruent pair in SSS?","It is equal to itself.",["It must be the longest side.","It makes both triangles equilateral.","The triangles necessarily have matching angles."],"The reflexive property of equality applies to the common side."),
+    q("AB = PQ and BC = QR. Which angle pair completes SAS?","∠B and ∠Q",["∠A and ∠P","∠C and ∠R","Any pair of equal angles"],"B and Q are where the specified side pairs meet."),
+    q("Why is knowing two sides and an angle opposite one of them generally insufficient?","That angle is not the included angle, and more than one triangle can fit.",["That data is equivalent to SSS.","Any two sides necessarily determine all angles.","That data always proves the triangles are right."],"The far endpoint may have two positions with the same two lengths and non-included angle.")
+  ]
+},
+{
+  id:"4-4", page:176, title:"Proving and Applying ASA and AAS",
+  skills:[
+    skill("Use ASA","ASA uses two matching angles and the matching side connecting their vertices.",
+      ["Suppose ∠A = ∠D and ∠B = ∠E.","The included sides are AB and DE.","If AB = DE, then △ABC ≅ △DEF by ASA."],
+      q("Given matching angles at P and Q, which side lies between their vertices?","PQ",["PR","QR","Any side"],"The included side connects P to Q.")),
+    skill("Use AAS","AAS uses two matching angles and a side other than the included side.",
+      ["Triangles have matching angles of 47° and 65°.","Their third angles are both 180° − 112° = 68°.","If the corresponding sides between the 47° and 68° angles match, the original given data establishes AAS."],
+      q("Angles A and B match angles D and E. If AC = DF, what criterion uses exactly those givens?","AAS",["ASA","SAS","SSS"],"AC does not connect the two given angle vertices A and B."))
+  ],
+  quiz:[
+    q("Angles A and C match D and F. If AC = DF, which criterion applies?","ASA",["AAS","SAS","HL"],"AC is the included side between A and C."),
+    q("Two triangles both have angles 44°, 66°, and 70°. Why do these givens alone fail to prove congruence?","They do not fix any side length.",["The angles do not sum to 180°.","They do not prove similarity either.","They prove the triangles are right."],"A dilation preserves all three angle measures while changing side lengths."),
+    q("Triangles have two matching angles and an equal pair of corresponding non-included sides. How do you use the third angles?","Find them by subtracting from 180°, then apply ASA using the now-included side.",["Assume the third angles are both 90°.","Subtract the given angles from each other.","Use the third angles as side lengths."],"The angle-sum theorem gives the third match, turning that known side into an included side.")
+  ]
+},
+{
+  id:"4-5", page:184, title:"Congruence in Right Triangles",
+  skills:[
+    skill("Identify the hypotenuse and leg","HL applies only to right triangles. Match the hypotenuse, opposite the right angle, and one corresponding leg.",
+      ["Triangle ABC is right at A, so BC is the hypotenuse.","Triangle DEF is right at D, so EF is its hypotenuse.","If BC = EF and AB = DE, the hypotenuses and a leg pair match, so HL proves congruence."],
+      q("If ∠Q is 90° in △PQR, which side is the hypotenuse?","PR",["PQ","QR","Any longest-looking side"],"The side opposite Q is PR.")),
+    skill("Explain why HL works","Equal hypotenuses and one equal leg force the other legs to match by the Pythagorean theorem.",
+      ["Two right triangles each have hypotenuse 13 and one leg 5.","The missing leg in either is √(13² − 5²) = 12.","Their three sides match, so SSS also proves congruence."],
+      q("Two right triangles each have hypotenuse 10 and a leg of length 8. What is the other leg length in each?","6",["2","12","18"],"Compute √(100 − 64) = √36 = 6."))
+  ],
+  quiz:[
+    q("Two right triangles share a 17-unit hypotenuse length and a 15-unit leg length. Which criterion uses these givens immediately?","HL",["ASA","AAS","AAA"],"Hypotenuse-Leg is designed specifically for those data in right triangles."),
+    q("If two right triangles have only their hypotenuses equal, are they necessarily congruent?","No, the leg lengths can differ.",["Yes, by HL.","Yes, because both are right triangles.","No, they cannot even have the same hypotenuse."],"The remaining legs can vary while keeping the hypotenuse constant."),
+    q("Two right triangles have matching pairs of legs and no hypotenuse measurement. Which criterion uses both legs and the known right angle?","SAS",["HL","ASA","AAS"],"The right angle is the included angle between the two legs.")
+  ]
+},
+{
+  id:"4-6", page:190, title:"Congruence in Overlapping Triangles",
+  skills:[
+    skill("Find the shared part","Redraw overlapping triangles separately. A side both triangles use matches itself.",
+      ["Triangles ABC and ADC share AC.","Suppose AB = AD and BC = DC.","AC = AC by reflexivity, so the three pairs give △ABC ≅ △ADC by SSS."],
+      q("Which segment is shared by △KLM and △KNM?","KM",["KL","KN","LM"],"K and M occur in both triangles, creating the common side KM.")),
+    skill("Use vertical angles at a crossing","A pair of opposite angles at a crossing provides an angle match for an overlapping-triangle proof.",
+      ["Segments AC and BD intersect at O. Compare △AOB and △COD.","Angles AOB and COD are vertical angles, so they match.","Given AO = CO and BO = DO, the vertical angles are included and SAS applies."],
+      q("Lines AB and CD intersect at O. Which angle is vertical to ∠AOC?","∠BOD",["∠AOD","∠BOC","∠COD"],"Both rays of ∠AOC are replaced by their opposite rays."))
+  ],
+  quiz:[
+    q("In △PQR and △SQR, PQ = SQ and PR = SR. Which criterion uses QR = QR as the last fact?","SSS",["SAS","ASA","AAS"],"You have three side pairs, including the shared side."),
+    q("After proving △AOB ≅ △COD, which side must match AB?","CD",["CO","DO","AO"],"A corresponds to C and B corresponds to D."),
+    q("Why should you redraw overlapping triangles separately before applying a criterion?","It helps track corresponding sides and angles without confusing shared pieces.",["It changes their side lengths so SSS works.","It lets you assume unmarked sides are equal.","It eliminates the need for reasons."],"A separate sketch clarifies the correspondence while retaining all given facts.")
+  ]
+},
+{
+  id:"6-1", page:249, title:"The Polygon Angle-Sum Theorems",
+  skills:[
+    skill("Find the interior-angle sum","Diagonals from one vertex of a convex n-gon split it into n − 2 triangles.",
+      ["A hexagon has n = 6 sides.","From one vertex, draw diagonals to split it into 4 triangles.","Add their angle sums: 4 × 180° = 720°."],
+      q("What is the interior-angle sum of a convex octagon?","1080°",["1440°","720°","1260°"],"An octagon splits into 8 − 2 = 6 triangles, totaling 1080°.")),
+    skill("Measure exterior angles","When you go once around a convex polygon, the exterior turns add to 360°. A regular n-gon has an exterior angle of 360°/n.",
+      ["Walk around a regular pentagon and turn the same amount five times.","Each turn is 360° ÷ 5 = 72°.","The adjacent interior angle is 180° − 72° = 108°."],
+      q("What is each exterior angle of a regular decagon?","36°",["144°","18°","45°"],"A ten-sided regular polygon makes ten equal turns totaling 360°."))
+  ],
+  quiz:[
+    q("A convex polygon’s interior angles total 900°. How many sides does it have?","7",["5","6","8"],"900 ÷ 180 = 5 triangles, so there are 5 + 2 = 7 sides."),
+    q("Find each interior angle of a regular 12-sided polygon.","150°",["30°","120°","135°"],"Each exterior turn is 30°. Subtract from 180°."),
+    q("A regular polygon has 24° exterior angles. How many sides does it have?","15",["12","18","24"],"Divide 360° by the per-vertex turn of 24°.")
+  ]
+},
+{
+  id:"6-2", page:257, title:"Kites and Trapezoids",
+  skills:[
+    skill("Use kite properties","A kite has two distinct pairs of equal adjacent sides. Its symmetry diagonal crosses the other diagonal at a right angle and bisects it.",
+      ["Let AB = AD and CB = CD in kite ABCD.","The diagonal joining A and C is the symmetry diagonal.","If BD is 14 units and meets AC at O, then BO = DO = 7, and the crossing angle is 90°."],
+      q("In that kite, if BD = 18, how far is B from the intersection of the diagonals?","9",["18","6","12"],"The symmetry diagonal bisects BD, so its half is 9.")),
+    skill("Find trapezoid midsegment length","The segment connecting the midpoints of the nonparallel legs is parallel to the bases and equals their average.",
+      ["Let the parallel bases measure 8 and 14 cm.","Add the base lengths to get 22 cm.","Divide by 2. The midsegment measures 11 cm."],
+      q("A trapezoid has bases of 12 and 18. What is its midsegment length?","15",["6","30","9"],"Average 12 and 18 by adding and dividing by 2."))
+  ],
+  quiz:[
+    q("An isosceles trapezoid has one base angle of 72°. What is the other angle on the same base?","72°",["108°","36°","90°"],"The two angles along the same base of an isosceles trapezoid match."),
+    q("A trapezoid’s midsegment is 13 and one base is 9. Find the other base.","17",["4","22","26"],"The bases sum to 26, so the missing base is 26 − 9 = 17."),
+    q("In the kite with AB = AD and CB = CD, which diagonal bisects the other?","AC bisects BD.",["BD bisects AC.","Both necessarily bisect each other.","Neither can bisect the other."],"A and C are each equally far from B and D, making AC the perpendicular bisector of BD.")
+  ]
+},
+{
+  id:"6-3", page:268, title:"Properties of Parallelograms",
+  skills:[
+    skill("Work with sides and angles","A parallelogram has congruent opposite sides and angles. Its neighboring angles total 180°.",
+      ["In parallelogram ABCD, AB = 12 and AD = 8.","Opposite sides give CD = 12 and BC = 8.","If ∠A = 65°, then ∠C = 65° and each neighboring angle measures 115°."],
+      q("In a parallelogram, one angle is 117°. What is the measure of an adjacent angle?","63°",["117°","73°","53°"],"Consecutive angles are supplementary: 180° − 117° = 63°.")),
+    skill("Use the diagonal halves","The diagonals of a parallelogram bisect each other. This does not require the two whole diagonals to have equal length.",
+      ["Diagonals AC and BD meet at M.","If AM = 6 and BM = 8, then MC = 6 and MD = 8.","The diagonals have lengths 12 and 16, so bisecting does not imply equal diagonals."],
+      q("If a parallelogram’s diagonal is 26 cm, how long is either half at the diagonal intersection?","13 cm",["26 cm","6.5 cm","52 cm"],"The other diagonal cuts it into two equal halves."))
+  ],
+  quiz:[
+    q("A parallelogram has adjacent sides 7 and 9. What is its perimeter?","32",["16","28","36"],"Opposite sides repeat the lengths, so 2(7 + 9) = 32."),
+    q("One angle in a parallelogram is 72°. What is the opposite angle?","72°",["108°","36°","144°"],"Opposite parallelogram angles are congruent."),
+    q("If AM = 2x + 1 and MC = 13 in parallelogram ABCD, what is x?","6",["7","12","13"],"Diagonal AC is bisected at M. Solve 2x + 1 = 13.")
+  ]
+},
+{
+  id:"6-4", page:274, title:"Proving a Quadrilateral Is a Parallelogram",
+  skills:[
+    skill("Prove with slopes","A quadrilateral is a parallelogram if both pairs of opposite sides are parallel.",
+      ["Let A(0,0), B(4,0), C(6,3), and D(2,3) in order.","AB and DC are horizontal; AD and BC each have slope 3/2.","Both pairs of opposite sides are parallel, so ABCD is a parallelogram."],
+      q("In an ordered quadrilateral ABCD, slopes of AB and CD are 0; slopes of AD and BC are 2. What is guaranteed?","ABCD is a parallelogram.",["ABCD is a square.","ABCD is a rectangle.","ABCD is a rhombus."],"Both opposite side pairs have matching slopes. No right angle or equal adjacent sides is given.")),
+    skill("Prove with diagonal midpoints","If a quadrilateral’s diagonals bisect each other, it must be a parallelogram.",
+      ["For A(0,0) and C(8,4), the midpoint of AC is (4,2).","For B(6,0) and D(2,4), the midpoint of BD is also (4,2).","The common midpoint bisects both diagonals, proving the quadrilateral is a parallelogram."],
+      q("Which observation about the diagonals guarantees a parallelogram?","They have the same midpoint.",["They are equal in length.","They cross at a right angle.","One diagonal is longer than the other."],"The same midpoint means each diagonal bisects the other."))
+  ],
+  quiz:[
+    q("Opposite sides AB and CD are parallel and both 8 units long. What follows for a simple quadrilateral?","It is a parallelogram.",["It must be a square.","It cannot have a right angle.","There is no sufficient information."],"One pair of opposite sides that is both parallel and congruent is enough."),
+    q("A(0,0), B(7,0), and C(9,4) are consecutive parallelogram vertices. Find D.","(2,4)",["(4,2)","(7,4)","(16,4)"],"The midpoint of AC is (4.5,2). Matching the midpoint of BD gives D = (2,4)."),
+    q("A quadrilateral has equal diagonals but no other known facts. Does that alone prove it is a parallelogram?","No. An isosceles trapezoid with unequal bases can have equal diagonals.",["Yes, diagonal equality implies bisection.","Yes, all figures with equal diagonals are rectangles.","No. Parallelograms never have equal diagonals."],"Equal lengths alone do not imply the diagonals share a midpoint.")
+  ]
+},
+{
+  id:"6-5", page:283, title:"Properties of Special Parallelograms",
+  skills:[
+    skill("Use rectangle diagonals","A rectangle’s diagonals have equal lengths and bisect each other.",
+      ["Rectangle ABCD has AC = 18.","The other diagonal BD is also 18.","At their intersection M, all four vertex-to-M distances are therefore 9."],
+      q("In a rectangle, BM = 7 where the diagonals cross at M. Find AC.","14",["7","21","28"],"BD = 14 by bisection. AC matches BD.")),
+    skill("Use rhombus and square diagonals","A rhombus has perpendicular diagonals which bisect each other. A square also has equal diagonals because it is a rectangle.",
+      ["A rhombus has diagonal lengths 12 and 16.","Their halves of 6 and 8 are perpendicular legs of a triangle with a rhombus side as hypotenuse.","The side length is √(36 + 64) = 10."],
+      q("A rhombus has diagonals 10 and 24. Find a side length.","13",["17","26","34"],"The half-diagonals are 5 and 12, giving a hypotenuse of 13."))
+  ],
+  quiz:[
+    q("What is the intersection angle of the diagonals of a square?","90°",["45°","60°","120°"],"A square is a rhombus, and rhombus diagonals meet perpendicularly."),
+    q("A square’s diagonal is 10√2 cm. Find one side.","10 cm",["20 cm","5 cm","5√2 cm"],"The diagonal is the side times √2."),
+    q("Which property holds in every rectangle, including nonsquares?","Diagonals are equal in length.",["Diagonals are perpendicular.","All four sides are equal.","Each diagonal bisects its vertex angles."],"Equal diagonals follow from being a rectangle; the other properties need extra conditions.")
+  ]
+},
+{
+  id:"6-6", page:290, title:"Conditions of Special Parallelograms",
+  skills:[
+    skill("Prove a parallelogram is a rectangle","A parallelogram with congruent diagonals or with one right angle is a rectangle.",
+      ["Suppose the opposite sides are known parallel, so the figure is a parallelogram.","The two diagonals both measure 22 cm.","Congruent diagonals certify a rectangle under the parallelogram assumption."],
+      q("A parallelogram contains a 90° angle. What can you conclude?","It is a rectangle.",["It must be a square.","It must have four equal sides.","It cannot be a rectangle unless its sides are equal."],"Consecutive angles are supplementary and opposite angles match, so all four angles are right.")),
+    skill("Prove a parallelogram is a rhombus or square","Perpendicular diagonals establish a rhombus in a parallelogram. Establish both rectangle and rhombus conditions to prove square.",
+      ["A parallelogram’s diagonals cross at 90°, so it is a rhombus.","Its diagonals also match in length, so it is a rectangle.","It is both, hence it is a square."],
+      q("A parallelogram has perpendicular diagonals but they have different lengths. What is the most specific guaranteed name?","Rhombus",["Square","Rectangle","Kite with two unequal adjacent sides"],"The perpendicular diagonals establish a rhombus, but a square’s diagonals would also have equal lengths."))
+  ],
+  quiz:[
+    q("A parallelogram’s consecutive sides are each 7. What is guaranteed?","Rhombus",["Rectangle","Square","Isosceles trapezoid with unequal bases"],"Its opposite sides match the adjacent sides, so all four sides have length 7."),
+    q("A quadrilateral’s diagonals are equal, perpendicular, and bisect each other. What is the most specific classification?","Square",["Rectangle that is not a square","Rhombus that is not a square","Quadrilateral with exactly one parallel pair"],"Bisection proves parallelogram. Equal and perpendicular diagonals together then prove square."),
+    q("A rectangle has two adjacent sides of lengths 6 and 8. Which conclusion is true?","It cannot be a square.",["It must be a rhombus.","Its diagonals cannot be equal.","Its diagonals cannot share a midpoint."],"A square must have equal adjacent sides, but this rectangle does not.")
+  ]
+},
+{
+  id:"7-1", page:305, title:"Dilations",
+  skills:[
+    skill("Dilate about the origin","Multiply both coordinates by the positive scale factor. Factors between 0 and 1 shrink distances from the center.",
+      ["Dilate (−3,5) about (0,0) with factor 2.","Double x to −6 and y to 10.","The image is (−6,10), twice as far from the origin along the same ray."],
+      q("Dilate (8,−6) about the origin by factor 1/2.","(4,−3)",["(16,−12)","(8,−3)","(−4,3)"],"Both coordinates are multiplied by one half.")),
+    skill("Use a shifted center","Subtract the center to get a displacement vector, scale it, then add the center back.",
+      ["Use center C(2,1), point P(5,3), and factor 3.","The displacement from C is (3,2), which scales to (9,6).","The image is (2,1) + (9,6) = (11,7)."],
+      q("Dilate (6,4) by factor 1/2 about (2,2).","(4,3)",["(3,2)","(8,6)","(2,1)"],"The vector (4,2) halves to (2,1), then adding the center gives (4,3)."))
+  ],
+  quiz:[
+    q("A segment 7 units long is dilated by factor 3. Find its new length.","21",["10","7","49"],"Every length is multiplied by the dilation factor."),
+    q("The distance to the center shrinks from 15 to 6 units. Find the factor.","2/5",["5/2","3/5","9"],"Scale factor is image distance divided by original distance: 6/15."),
+    q("A line not through the center is dilated by factor 2. What is true of its image?","It is a distinct parallel line.",["It is perpendicular to the original line.","It contains the dilation center.","Its slope must double."],"A dilation preserves direction. A factor other than 1 moves this line farther from the center.")
+  ]
+},
+{
+  id:"7-2", page:314, title:"Similarity Transformations",
+  skills:[
+    skill("Find a similarity transformation","Similarity can be carried out by a dilation and rigid motions.",
+      ["Triangle A has vertices (0,0), (2,0), (0,3).","Dilate about the origin by 2 to get (0,0), (4,0), (0,6).","Then move right 1. The image has vertices (1,0), (5,0), (1,6)."],
+      q("What happens to angles under that dilation and slide?","They keep their measures.",["They double.","They halve.","They all become right angles."],"Similarity transformations preserve angle measures.")),
+    skill("Compare length and area scale factors","A similarity factor k multiplies lengths by k and areas by k².",
+      ["A rectangle of 3 by 5 has area 15.","A scale factor of 2 makes a 6-by-10 image with area 60.","The area quadruples because each independent dimension doubled."],
+      q("A figure has area 40 and is dilated by factor 1/2. Find the new area.","10",["20","40","80"],"Multiply the area by (1/2)² = 1/4."))
+  ],
+  quiz:[
+    q("A triangle’s sides are 3, 4, 5. Which triangle could be similar?","9, 12, 15",["6, 8, 12","3, 5, 6","4, 5, 6"],"The three sides are scaled by a common factor of 3."),
+    q("Two similar figures have corresponding sides 8 and 12. What is the scale factor from the smaller figure to the larger one?","3/2",["2/3","4","9/4"],"Divide image length by original length, 12/8 = 3/2."),
+    q("Dilate (2,−3) about the origin by 2, then translate it left 5. Find the image.","(−1,−6)",["(−6,−6)","(9,−6)","(−3,−3)"],"First get (4,−6), then subtract 5 from x.")
+  ]
+},
+{
+  id:"7-3", page:321, title:"Proving Triangles Similar",
+  skills:[
+    skill("Prove with AA","Two matching angle pairs force the third pair to match and establish triangle similarity.",
+      ["In △ABC, angles A and B measure 42° and 65°.","In △PQR, angles P and R measure 42° and 65°, so A matches P and B matches R.","The remaining vertices C and Q correspond. Write △ABC ∼ △PRQ."],
+      q("If △JKL ∼ △XYZ, which side corresponds to JL?","XZ",["XY","YZ","JK"],"J matches X and L matches Z.")),
+    skill("Check proportional sides or included angles","SSS similarity uses all three side ratios. SAS similarity uses two equal ratios with matching included angles.",
+      ["Compare triangles with sides 6, 8, 10 and 9, 12, 15.","The ratios from first to second are 9/6, 12/8, and 15/10.","All equal 3/2, so SSS proves the triangles similar."],
+      q("Two triangles have side pairs 4 and 6, and 10 and 15, with equal angles between their respective sides. Which criterion applies?","SAS similarity",["AA similarity","SSS similarity from the given data","SAS congruence"],"The two ratios are both 2/3, and the angles are included."))
+  ],
+  quiz:[
+    q("What extra fact proves similarity by AA if both triangles have one 90° angle?","One corresponding acute-angle pair matches.",["One triangle is drawn larger.","The hypotenuses have different lengths.","Both triangles have three sides."],"The right-angle pair and the acute-angle pair supply two matches."),
+    q("Given △ABC ∼ △DEF, with AB = 5, DE = 15 and AC = 7, find DF.","21",["7","17","35"],"The scale factor from ABC to DEF is 3, and AC corresponds to DF."),
+    q("Are side lengths 4, 6, 8 proportional to 6, 9, 13?","No",["Yes, factor 3/2","Yes, factor 2","Yes, factor 2/3"],"The first two ratios are 3/2 but 13/8 is not 3/2.")
+  ]
+},
+{
+  id:"7-4", page:328, title:"Similarity in Right Triangles",
+  skills:[
+    skill("Recognize the three similar right triangles","Drop the altitude from the right angle to the hypotenuse. Both small triangles share an acute angle with the large triangle, so AA applies.",
+      ["Let △ABC be right at C, and D the foot of the altitude on AB.","△ACD has a right angle at D and shares ∠A with △ABC.","△BCD likewise shares ∠B with △ABC. Both small triangles are similar to the original."],
+      q("What criterion proves similarity of △ABC and △ACD in that construction?","AA",["SSS congruence","SAS congruence","HL"],"They share angle A, and angle C of the original matches the right angle at D.")),
+    skill("Find altitude and leg lengths","The altitude squared equals the product of the hypotenuse pieces. Each leg squared is the whole hypotenuse times the piece adjacent to that leg.",
+      ["Let the hypotenuse pieces AD and DB be 4 and 9, making AB = 13.","The altitude is CD = √(4 × 9) = 6.","The leg next to AD is AC = √(13 × 4) = 2√13."],
+      q("The altitude divides a hypotenuse into pieces 3 and 12. Find the altitude.","6",["15","9","36"],"Take √(3 × 12) = √36 = 6."))
+  ],
+  quiz:[
+    q("Find the geometric mean of 4 and 25.","10",["14.5","100","20"],"For positive numbers the geometric mean is √(4 × 25) = 10."),
+    q("A hypotenuse of length 25 is divided by the altitude into pieces 9 and 16. Find the leg next to the 9-unit piece.","15",["12","20","9"],"The leg equals √(25 × 9) = 15."),
+    q("An altitude to the hypotenuse is 8 and one hypotenuse piece is 4. How long is the other piece?","16",["4","12","32"],"Solve 8² = 4 × other piece, giving 16.")
+  ]
+},
+{
+  id:"8-2", page:358, title:"Trigonometric Ratios",
+  skills:[
+    skill("Choose the correct trigonometric ratio","Relative to the chosen acute angle, identify the opposite leg, adjacent leg, and hypotenuse. Sine uses opposite/hypotenuse, cosine uses adjacent/hypotenuse, and tangent uses opposite/adjacent.",
+      ["In a 5–12–13 right triangle, choose the acute angle opposite the 5-unit leg.","Then the adjacent leg is 12 and the hypotenuse is 13.","Its sine is 5/13, cosine is 12/13, and tangent is 5/12."],
+      q("For the other acute angle of that triangle, what is its sine?","12/13",["5/13","12/5","5/12"],"The other angle has opposite leg 12, and the hypotenuse is unchanged.")),
+    skill("Solve for a side or angle","Set up the ratio that uses the known and requested sides. Use an inverse function to find an angle and set your calculator to degrees.",
+      ["A ramp makes 30° with the horizontal and is 10 m long.","The ramp is the hypotenuse and the vertical rise is opposite, so sin 30° = rise/10.","Multiply by 10. The rise is 5 m because sin 30° = 1/2."],
+      q("The opposite leg is 9 and the adjacent leg is 12. Which calculator expression gives the acute angle?","arctan(9/12)",["arcsin(9/12)","arccos(9/12)","arctan(12/9)"],"Tangent uses opposite divided by adjacent; its inverse returns the angle."))
+  ],
+  quiz:[
+    q("For an acute angle with adjacent leg 8 and hypotenuse 17, what is cosine?","8/17",["15/17","8/15","17/8"],"Cosine compares adjacent to hypotenuse."),
+    q("A right triangle has hypotenuse 14 cm, and an acute angle is 60°. Find its adjacent leg.","7 cm",["14 cm","7√3 cm","28 cm"],"Use 14 cos 60° = 14 × 1/2."),
+    q("If A and B are complementary acute angles, which equality always holds?","sin A = cos B",["sin A = cos A","tan A = tan B","sin A + sin B = 1"],"A’s opposite leg is B’s adjacent leg, and both use the same hypotenuse.")
+  ]
+},
+{
+  id:"8-3", page:365, title:"Law of Sines",
+  skills:[
+    skill("Solve with a known opposite pair","In any triangle, sin A/a = sin B/b = sin C/c, with lowercase sides opposite the corresponding angles.",
+      ["Let A = 30°, a = 7, and B = 90°.","Write sin 30°/7 = sin 90°/b.","So (1/2)/7 = 1/b and b = 14."],
+      q("If A = 30°, a = 5, and C = 90°, what is c?","10",["5","2.5","5√3"],"Set (1/2)/5 = 1/c, yielding c = 10.")),
+    skill("Check the ambiguous SSA case","In an SSA problem an angle and its supplement have the same sine. Keep each candidate only if its sum with the known angle is below 180°.",
+      ["Let A = 30°, a = 7, and b = 7√3.","Use sin B = b sin A / a = √3/2.","Both B = 60° and B = 120° are valid because A + B is below 180° in either case."],
+      q("With A = 55° and sin B = sin 70°, which choices of B give a valid positive third angle?","70° and 110°",["70° only","110° only","Neither"],"55 + 70 = 125 and 55 + 110 = 165, both below 180."))
+  ],
+  quiz:[
+    q("If A = 30°, B = 45°, and a = 8, find b exactly.","8√2",["4√2","16√2","8"],"Use b = 8 sin 45° / sin 30° = 8√2."),
+    q("If A = 80° and B is a candidate of 65° or 115°, which candidate can work?","65° only",["115° only","Both","Neither"],"80 + 115 exceeds 180; 80 + 65 leaves 35°."),
+    q("In triangle ABC, which setup correctly uses the opposite angle–side pairs?","sin A/a = sin C/c",["sin A/b = sin C/c","sin A/c = sin B/b","a sin A = c sin C"],"The denominator paired with each sine must be that angle’s opposite side.")
+  ]
+},
+{
+  id:"8-4", page:371, title:"Law of Cosines",
+  skills:[
+    skill("Find the side opposite an included angle","For side c opposite C, c² = a² + b² − 2ab cos C, where C lies between sides a and b.",
+      ["Let a = 5, b = 8, C = 60°.","Substitute c² = 25 + 64 − 2(5)(8)(1/2).","This simplifies to c² = 49, so c = 7."],
+      q("Two sides of length 6 meet at 60°. Find the opposite side.","6",["12","6√2","6√3"],"Compute c² = 36 + 36 − 72(1/2) = 36.")),
+    skill("Find an angle from three sides","Isolate cosine: cos C = (a² + b² − c²)/(2ab). Apply inverse cosine for a measure.",
+      ["If a = 5, b = 7, and c = 8, then cos C = (25 + 49 − 64)/70.","The ratio is 1/7. Use arccos(1/7) to get about 81.8°.","It is acute, as expected from a positive cosine."],
+      q("For a = 5, b = 5, and c = 5, find C.","60°",["45°","90°","120°"],"Cos C = (25 + 25 − 25)/50 = 1/2, so C = 60°."))
+  ],
+  quiz:[
+    q("Sides 9 and 12 include a 90° angle. How long is the opposite side?","15",["21","3","18"],"Cos 90° = 0, so √(81 + 144) = 15."),
+    q("If a = 5, b = 6, and c = 9, what can you tell about C from its cosine?","C is obtuse.",["C is acute.","C is right.","C is exactly 60°."],"The cosine numerator 25 + 36 − 81 is negative, so C exceeds 90°."),
+    q("Two sides of length 4 include 120°. Find the opposite side exactly.","4√3",["4√2","8","4"],"Cos 120° = −1/2, so c² = 16 + 16 + 16 = 48.")
+  ]
+},
+{
+  id:"8-5", page:378, title:"Problem Solving With Trigonometry",
+  skills:[
+    skill("Model a height with tangent","Measure angles of elevation from the horizontal. If height is opposite and horizontal run is adjacent, use tangent.",
+      ["A person’s eye is 1.6 m above level ground, 20 m from a wall.","The angle to the top is 45°. The rise above eye level is 20 tan 45° = 20 m.","Add eye height to find a total height of 21.6 m."],
+      q("From eye level 1.5 m, a person stands 12 m from a wall and sees its top at 45°. How tall is the wall?","13.5 m",["12 m","10.5 m","18 m"],"The rise equals the run at 45°. Add the 1.5 m eye height.")),
+    skill("Model a non-right triangle","Choose Law of Cosines for two sides and their included angle. Choose Law of Sines when you know a usable opposite pair.",
+      ["Two paths leave one trailhead at 60°. One walker travels 6 km and the other 8 km.","The unknown distance is opposite 60°, so square it using 6² + 8² − 2(6)(8)cos 60°.","This gives 52, so the walkers are 2√13 km apart, about 7.21 km."],
+      q("Two survey lines of known length leave a point at a known included angle. Which rule finds the distance between their endpoints directly?","Law of Cosines",["Law of Sines without finding another angle","Triangle Inequality","Midpoint Formula"],"Two sides and the angle between them are sufficient for the Law of Cosines."))
+  ],
+  quiz:[
+    q("A 10 m cable makes a 30° angle with level ground. What height does it reach above its lower end?","5 m",["10 m","5√3 m","20 m"],"The cable is the hypotenuse. The vertical height is 10 sin 30° = 5."),
+    q("From a balcony, the angle of depression to an object is 45°. The object is 18 m horizontally from the point directly below the observer. What is the vertical drop?","18 m",["9 m","18√2 m","36 m"],"The angle of depression equals the angle of elevation. Tangent of 45° is 1."),
+    q("Two boats are 4 km and 7 km from a buoy. The angle between their bearings from that buoy is 60°. Find the distance between the boats.","√37 km",["√65 km","3 km","√93 km"],"The squared distance is 16 + 49 − 56(1/2) = 37.")
+  ]
+},
+{
+  id:"9-3", page:404, title:"Circles in the Coordinate Plane",
+  skills:[
+    skill("Write a circle equation","A circle contains exactly the points at distance r from its center (h,k). Squaring the distance formula gives (x − h)² + (y − k)² = r².",
+      ["Take center (−3,2) and radius 5.","Substitute h = −3, k = 2, and r² = 25.","The equation is (x + 3)² + (y − 2)² = 25. The plus sign inside the x term comes from subtracting a negative."],
+      q("Find the radius of (x − 2)² + (y + 4)² = 49.","7",["49","14","√7"],"The right side is the squared radius, so take its positive square root.")),
+    skill("Complete the square","Group x and y terms. Add half each linear coefficient squared to both sides, then factor.",
+      ["Start with x² − 6x + y² + 4y = 12.","Add 9 and 4 to both sides to form squares.","The equation becomes (x − 3)² + (y + 2)² = 25, so the center is (3,−2) and the radius is 5."],
+      q("What is the center of x² + y² + 8x − 2y = 8?","(−4,1)",["(4,−1)","(−8,2)","(8,−2)"],"The squared terms are (x + 4)² and (y − 1)² after adding 16 and 1."))
+  ],
+  quiz:[
+    q("Does (2,4) lie on the circle x² + y² = 20?","Yes, because 2² + 4² = 20.",["No, because 2 + 4 is not 20.","No, because both coordinates must equal the radius.","Yes, because each coordinate is less than 20."],"Substituting the point gives exactly 20."),
+    q("A diameter has endpoints (−2,1) and (6,1). Find the circle equation.","(x − 2)² + (y − 1)² = 16",["(x − 2)² + (y − 1)² = 64","(x + 2)² + (y + 1)² = 16","(x − 6)² + (y − 1)² = 16"],"The center is the midpoint (2,1). Half the diameter 8 is radius 4."),
+    q("Find the radius of x² + y² − 4x + 6y = 3.","4",["16","2","√3"],"Add 4 and 9 to both sides to get (x − 2)² + (y + 3)² = 16.")
+  ]
+},
+{
+  id:"9-4", page:410, title:"Parabolas in the Coordinate Plane",
+  skills:[
+    skill("Use the focus and directrix","A parabola contains points equidistant from a fixed point and a fixed line. Its vertex is halfway between the focus and the nearest point on the directrix.",
+      ["Focus (0,3) and directrix y = −3 have a vertical axis.","The closest point on the directrix to the focus is (0,−3).","The midpoint is (0,0), and the graph opens toward the focus, upward."],
+      q("Find the vertex when the focus is (2,5) and the directrix is y = 1.","(2,3)",["(2,5)","(0,3)","(3,2)"],"The point (2,1) on the directrix is directly below the focus. The halfway point is (2,3).")),
+    skill("Derive a parabola equation","Set the squared distance to the focus equal to the squared perpendicular distance to the directrix.",
+      ["Use focus (0,2) and directrix y = −2.","For a point (x,y), write x² + (y − 2)² = (y + 2)².","Expand and cancel y² and 4 on both sides to get x² = 8y."],
+      q("Which equation matches focus (0,3) and directrix y = −3?","x² = 12y",["x² = 3y","y² = 12x","x² = −12y"],"Equate x² + (y − 3)² with (y + 3)² to get x² = 12y."))
+  ],
+  quiz:[
+    q("Which way does the parabola with focus (1,−4) and directrix y = 0 open?","Down",["Up","Left","Right"],"The vertical axis passes through the focus. The focus is below vertex (1,−2), so the parabola opens down."),
+    q("A point is 5 units from a parabola’s focus and 4 units from its directrix. Does it lie on the parabola?","No, the two distances must match.",["Yes, every point within 5 units does.","Yes, because both distances are positive.","No, because both distances must be zero."],"Equality of the two distances is the defining condition."),
+    q("Find the focus of x² = 20y.","(0,5)",["(5,0)","(0,20)","(0,−5)"],"Compare x² = 4py to get p = 5, so the focus lies 5 units above the vertex.")
+  ]
+},
+{
+  id:"10-2", page:431, title:"Tangent Lines to a Circle",
+  skills:[
+    skill("Use the tangent–radius relationship","A tangent meets the circle at one point and is perpendicular to the radius at that point.",
+      ["A circle has center O and tangent point T. Point P lies on the tangent.","OT is perpendicular to PT, producing right triangle OTP.","If OT = 6 and OP = 10, the tangent length is PT = √(100 − 36) = 8."],
+      q("A tangent touches at A and the circle’s center is C. What angle does CA make with the tangent?","90°",["45°","60°","180°"],"A radius to a point of tangency meets the tangent at a right angle.")),
+    skill("Compare tangents from one external point","Tangent segments from the same external point have equal lengths.",
+      ["Point P has tangent segments PA and PB.","Radii OA and OB are congruent. Both right triangles also share hypotenuse OP.","HL proves the right triangles congruent, so PA = PB."],
+      q("One of two tangent segments from an external point measures 13 cm. Find the other.","13 cm",["6.5 cm","26 cm","The other must be the radius."],"The tangent lengths match when measured from the same external point."))
+  ],
+  quiz:[
+    q("A tangent point is (5,0) on a circle centered at (0,0). Which equation describes that tangent?","x = 5",["y = 5","y = 0","x = 0"],"The radius is horizontal, so the perpendicular tangent is vertical through x = 5."),
+    q("An external point is 13 units from the center of a circle of radius 5. Find its tangent length.","12 units",["8 units","18 units","√194 units"],"The radius and tangent are legs, so calculate √(169 − 25) = 12."),
+    q("Tangent lengths from P are 3x + 1 and 2x + 8. Find x.","7",["3","5","9"],"Equal tangent lengths give 3x + 1 = 2x + 8.")
+  ]
+},
+{
+  id:"10-3", page:440, title:"Chords",
+  skills:[
+    skill("Relate chord lengths and arcs","In one circle or equal-radius circles, equal chords cut off equal minor arcs. Comparing minor arcs also compares their chord lengths.",
+      ["Two chords cut off minor arcs of 52° and 108° in one circle.","The central angles have the same measures as these arcs.","The 108° central angle opens wider between equal radii, so its chord is longer."],
+      q("Two chords in the same circle cut off 90° minor arcs. What follows?","The chords have equal lengths.",["Both chords are diameters.","One chord is double the other.","The chords must intersect at the center."],"Equal minor arcs have equal chord lengths in the same circle.")),
+    skill("Use the perpendicular from the center","A line from the center perpendicular to a chord bisects it. A right triangle then connects the radius, the chord half, and the distance to the chord.",
+      ["A circle has radius 13 and a chord of length 24.","The perpendicular meets the chord halfway, leaving a half of 12.","The distance from center to chord is √(13² − 12²) = 5."],
+      q("A chord of length 16 lies 6 units from the center. Find the radius.","10",["14","22","√292"],"Use one half of the chord as a leg: √(8² + 6²) = 10."))
+  ],
+  quiz:[
+    q("Which is longer in the same circle: a chord 2 units from the center or one 5 units away?","The chord 2 units away",["The chord 5 units away","Both are equally long","It depends on the direction of the chords."],"With the same radius, a shorter perpendicular leg leaves a longer chord half."),
+    q("A chord is 8 units from the center of a radius-10 circle. Find its length.","12",["6","18","16"],"The chord half is √(100 − 64) = 6. Double it."),
+    q("A chord and a radius both measure 9. What is the measure of the chord’s minor arc?","60°",["45°","90°","120°"],"The two radii and chord form an equilateral triangle, so the central angle is 60°.")
+  ]
+},
+{
+  id:"10-4", page:448, title:"Inscribed Angles",
+  skills:[
+    skill("Match an inscribed angle to its intercepted arc","An inscribed angle has its vertex on the circle. Its measure is half the arc it intercepts.",
+      ["Let ∠ABC have its vertex B on a circle.","Find the arc AC that does not contain B. Suppose it measures 110°.","The inscribed angle measures 55°."],
+      q("An inscribed angle intercepts a 146° arc. What is its measure?","73°",["146°","34°","292°"],"Halve 146° to find 73°.")),
+    skill("Apply the theorem to diameters and cyclic quadrilaterals","An angle intercepting a diameter is right. Opposite angles of a quadrilateral inscribed in a circle are supplementary.",
+      ["A diameter forms a 180° intercepted arc, so an inscribed angle intercepting it is 90°.","In a cyclic quadrilateral, opposite angles intercept arcs that together cover 360°.","Half those two arcs together is 180°. If one angle is 112°, the opposite angle is 68°."],
+      q("One angle in a cyclic quadrilateral is 96°. Find the opposite angle.","84°",["96°","48°","94°"],"Opposite cyclic angles sum to 180°, so subtract 96°."))
+  ],
+  quiz:[
+    q("An inscribed angle measures 34°. Find its intercepted arc.","68°",["17°","146°","112°"],"An intercepted arc is twice its inscribed angle."),
+    q("Two inscribed angles intercept exactly the same 80° arc. What are their measures?","40° each",["80° each","20° each","40° and 80°"],"Each separately measures half of the same arc."),
+    q("AB is a diameter and C is a different point on the circle. What is ∠ACB?","90°",["180°","45°","It depends on where C is."],"The arc AB not containing C is a semicircle. Half of 180° is 90°.")
+  ]
+},
+{
+  id:"11-1", page:469, title:"Three-Dimensional Figures and Cross Sections",
+  skills:[
+    skill("Identify a cross section","A cross section is the two-dimensional intersection of a slicing plane with a solid. The result depends on orientation.",
+      ["Slice a right circular cylinder parallel to the bases.","The plane cuts a circular region. Its radius matches the base radius.","A plane parallel to the axis and crossing the cylinder from base to base instead makes a rectangle."],
+      q("A horizontal plane slices a vertical right circular cylinder midway between its bases. What is the cross section?","Circle",["Triangle","Rectangle","Sphere"],"The slice is parallel to the circular bases.")),
+    skill("Connect solids to rotation","Rotating a planar region around a line in its plane can sweep out a three-dimensional solid.",
+      ["Rotate a rectangle 360° about one edge.","The edge on the axis gives the solid’s height.","The perpendicular width sweeps out disks of constant radius, forming a cylinder."],
+      q("Rotate a right triangle around one of its legs. What solid forms?","A right circular cone",["A sphere","A triangular prism","A cylinder"],"The other leg sweeps out a circular base, and the hypotenuse sweeps out a tapering side."))
+  ],
+  quiz:[
+    q("Which shape is a cross section through the center of a solid sphere?","A disk",["A sphere","A triangle","A cube"],"A plane through the solid cuts a flat circular region."),
+    q("Rotate a rectangle of height 8 and width 3 about its 8-unit edge. What is the resulting cylinder’s radius?","3 units",["8 units","6 units","4 units"],"The 3-unit width measures how far the swept region extends from the axis."),
+    q("A square pyramid is sliced between base and apex by a plane parallel to its base. What shape is the section?","A square",["A rectangle that is not a square","A triangle","A cone"],"Parallel slices scale the square base shape without changing its angles.")
+  ]
+},
+{
+  id:"11-2", page:474, title:"Volumes of Prisms and Cylinders",
+  skills:[
+    skill("Use V = Bh for a prism","Multiply the area of one base by the perpendicular distance between the base planes.",
+      ["A triangular prism has base triangle base 6 cm and triangle height 4 cm.","Find the base area: B = (1/2) × 6 × 4 = 12 cm².","Multiply by the prism’s perpendicular height of 9 cm to get 108 cm³."],
+      q("A prism has base area 24 cm² and perpendicular height 7 cm. Find volume.","168 cm³",["31 cm³","84 cm³","48 cm³"],"Compute Bh = 24 × 7 = 168.")),
+    skill("Find cylinder volume with the radius","For a cylinder, B = πr², so volume is πr²h. If given diameter, halve it before squaring.",
+      ["A cylinder has diameter 10 cm and perpendicular height 8 cm.","The radius is 5 cm, so the base area is 25π cm².","The volume is 25π × 8 = 200π cm³."],
+      q("Find the exact volume of a cylinder of diameter 6 cm and height 7 cm.","63π cm³",["252π cm³","42π cm³","21π cm³"],"The radius is 3. Substitute π × 3² × 7."))
+  ],
+  quiz:[
+    q("A cylinder has volume 96π cm³ and base radius 4 cm. Find its height.","6 cm",["12 cm","24 cm","8 cm"],"Divide volume by base area: 96π/(16π) = 6."),
+    q("An oblique prism and a right prism have equal base areas and equal perpendicular heights. Which volume is larger?","Neither; their volumes match.",["The oblique prism’s.","The right prism’s.","It depends on the slanted edge length."],"For both shapes, the volume is the same product Bh."),
+    q("A rectangular prism measures 3 m by 5 m by 8 m. What is its volume?","120 m³",["79 m³","16 m³","240 m³"],"Multiply the three dimensions, 3 × 5 × 8.")
+  ]
+},
+{
+  id:"11-4", page:491, title:"Spheres",
+  skills:[
+    skill("Find sphere surface area and volume","Use 4πr² for the surface and (4/3)πr³ for the enclosed volume. Both use radius.",
+      ["If the diameter is 6 cm, the radius is 3 cm.","Surface area is 4π × 9 = 36π cm².","Volume is (4/3)π × 27 = 36π cm³. The numeric coefficients happen to match, but the units differ."],
+      q("A sphere has diameter 10 cm. Find its surface area.","100π cm²",["400π cm²","25π cm²","50π cm²"],"Use radius 5 in 4πr².")),
+    skill("Find great-circle and hemisphere measures","A great circle is the centered cross section and uses the sphere’s radius. A hemisphere holds half the sphere’s volume.",
+      ["Take a sphere of radius 6 m.","Its center slice has area 36π m², and the sphere’s volume is 288π m³.","A hemisphere’s volume is 144π m³. A closed hemisphere’s surface also includes its flat base."],
+      q("What is the area of the flat base of a hemisphere of radius 4 cm?","16π cm²",["32π cm²","64π cm²","8π cm²"],"The base is a circular disk of radius 4, so area is π × 4²."))
+  ],
+  quiz:[
+    q("A sphere has radius 3 m. What is its exact volume?","36π m³",["12π m³","18π m³","108π m³"],"Substitute (4/3)π(3³) = 36π."),
+    q("What happens to a sphere’s volume if its radius doubles?","It becomes 8 times as large.",["It doubles.","It becomes 4 times as large.","It stays the same."],"The formula uses the cube of the radius, so the factor is 2³."),
+    q("A closed hemisphere has radius 4 cm. Find its total surface area, including the flat base.","48π cm²",["32π cm²","64π cm²","16π cm²"],"Add half the sphere’s surface, 32π, and the flat base, 16π.")
+  ]
+}
+);
+
+lessons.sort((a,b) => a.id.localeCompare(b.id,'en',{numeric:true}));
 const key = 'mv-learn-v1';
 const root = document.querySelector('#guided-learn');
 const library = document.querySelector('#lessons');
@@ -1105,6 +1799,13 @@ function showLesson() {
       state.attempts++;
       save();
     }
+    const chapter = lessonIndex.find(group => group.items.some(item => item.id === lesson.id));
+    const ordered = chapter?.items.filter(item => /^\d+-\d+$/.test(item.id)) || [];
+    const position = ordered.findIndex(item => item.id === lesson.id);
+    const following = position >= 0 ? ordered[position + 1] : null;
+    const follow = following && result === quizCount
+      ? [action('Next lesson · ' + following.id, () => launchFromIndex(chapter.topicNumber,following))]
+      : [];
     const details = node('ul', null, 'lesson-results');
     lesson.quiz.forEach((item,i) => {
       if (answers[i]) return;
@@ -1123,7 +1824,7 @@ function showLesson() {
         save();
         showLesson();
         focusTitle();
-      }),action('Back to lessons',goToLessons,true),...(lesson.id === '12-6' ? [action('Try the 12-6 extension', () => start(probabilityLab.id))] : [])));
+      }),...follow,action('Back to lessons',goToLessons,true),...(lesson.id === '12-6' ? [action('Try the 12-6 extension', () => start(probabilityLab.id))] : [])));
     return;
   }
   if (lesson.skills.length && stage < guidedCount) {

@@ -472,7 +472,7 @@ const element = (tag, text, className) => {
 const home = element('section','');
 home.append(element('h2','MathVerse'),element('p','Explore triangle geometry through missions, lessons, and practice.'));
 const heroLinks = element('div','','row');
-for (const [label, target] of [['Play a game','games'],['Start practice','practice']]) {
+for (const [label, target] of [['Start learning','learn'],['Play a game','games']]) {
   const button = element('button',label);
   button.onclick = () => { location.hash = target; };
   heroLinks.append(button);
@@ -518,7 +518,7 @@ main.append(appProgress);
 const sections = {
   home: [['Overview','home',home], ['Curriculum','roadmap',getSection('main > section:nth-of-type(3) h2')]],
   games: [['Campaign','games',lobby],['Arcade','arcade',byId('games')],['Coding Lab','gamelab',byId('gamelab')]],
-  learn: [['Study vault','learn',getSection('#lessons')],['Triangle lab','triangle-lab',getSection('#hinge')]],
+  learn: [['Guided lessons','learn',getSection('#lessons')],['Triangle lab','triangle-lab',getSection('#hinge')]],
   practice: [['Practice','practice',byId('mission')],['Worksheets','worksheet',byId('worksheet')]],
   progress: [['Campaign','progress',appProgress],['Practice report','practice-report',byId('progress')],['Cloud profile','cloud',byId('cloud')]],
 };

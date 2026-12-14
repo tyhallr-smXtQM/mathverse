@@ -52,9 +52,31 @@ body.playing main{max-width:none;height:100%;display:block;padding:0}
 @media(max-height:420px){#campaign{gap:2px!important}#campaign [data-flight-stats]{display:none}#campaign button{min-height:27px;padding:3px 7px}#campaign p{font-size:11px}}
 }
 @media print{#worksheet[hidden]{display:block!important}#worksheet:not([data-app-panel]){display:block}#worksheet #preview{display:block!important}}
+
+#guided-learn{max-width:720px;margin:auto}
+#guided-learn h3,#guided-learn h4{margin:12px 0 6px}
+#guided-learn p{margin:8px 0;line-height:1.45}
+#guided-learn .lesson-intro{max-width:60ch}
+#guided-learn .lesson-actions{align-items:center;margin:7px 0}
+#guided-learn .lesson-actions button{padding:8px 12px}
+.lesson-catalog,.lesson-results{padding:0;list-style:none;margin:6px 0}
+.lesson-catalog li{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:5px 0;border-bottom:1px solid #eee5f7;flex-wrap:wrap}
+.lesson-catalog li:last-child{border-bottom:0}
+.lesson-catalog small{color:#5b476c}
+.lesson-catalog button{padding:5px 9px}
+.lesson-kicker{font-size:.84rem;color:#624d77;font-weight:650}
+.lesson-steps{padding-inline-start:24px;line-height:1.45}
+.lesson-steps li+li{margin-top:6px}
+.lesson-choices{display:grid;gap:5px}
+.lesson-choices button{text-align:left;padding:7px 10px}
+.lesson-choices .is-picked{outline:2px solid #6636a4;opacity:1}
+.lesson-feedback{color:#48296a}
+.lesson-feedback:empty{display:none}
+.lesson-results li{padding:7px 0;border-bottom:1px solid #eee5f7}
+#lesson-progress{margin-bottom:12px}
 </style>
 <header><div class="eyebrow">YOUR PERSONAL MATH ACADEMY</div><h1>MathVerse ✦</h1><div>Relationships in triangles. Choose your world. Build your power.</div><div class="stats"><div><b id="xp">0</b><span>XP earned</span></div><div><b id="master">0/5</b><span>Topics mastered</span></div><div><b id="streak">0</b><span>Current streak</span></div></div></header><main>
-<nav id="app-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#progress">Progress</a></nav><section id="cloud"><h2>Cloud student profile</h2><p>Use a nickname, not your real name. Sign in on each device to access your saved work.</p><div id="mvlogin"><label>Username <input id="mvname" autocomplete="username"></label> <label>Password <input id="mvpass" type="password" autocomplete="current-password"></label><p class="row"><button id="mvin">Sign in</button><button id="mvcreate" class="secondary">Create profile</button></p></div><div id="mvactive" hidden><p id="mvwho"></p><div class="row"><button id="mvsave">Save this device to cloud</button><button id="mvload" class="secondary">Load cloud progress</button><button id="mvout" class="secondary">Sign out</button></div></div><p id="mvstatus" aria-live="polite"></p></section><section><h2>Geometry Rush & Coding Studio</h2><p>Play a scrolling obstacle course and write real JavaScript or Python commands in a separate studio.</p><a href="/play">Launch game and coding studio</a></section><section><h2>Curriculum roadmap</h2><p>Chapter 5 is active. Other units are provisional until your school curriculum is confirmed.</p><div class="grid"><div class="pill">Geometry · Chapter 5 ✓</div><div class="pill">Geometry · Other units planned</div><div class="pill">Algebra review · Planned</div><div class="pill">Algebra II · Planned</div><div class="pill">Advanced math · Planned</div><div class="pill">SAT math · Planned</div></div></section><section id="worksheet"><h2>Printable worksheet studio</h2><p>Generate fresh, open-response practice. Print on paper or save as PDF using your browser.</p><label>Section<select id="wt"><option value="all">Mixed Chapter 5</option><option value="0">5-1 Bisectors</option><option value="1">5-2 Centers and circles</option><option value="2">5-3 Medians and altitudes</option><option value="3">5-4 Triangle inequalities</option><option value="4">5-5 Hinge theorem</option></select></label><div class="grid"><label>Difficulty<select id="wd"><option value="0">Classroom practice</option><option value="1">Advanced algebra</option></select></label><label>Questions<select id="wn"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label></div><p><label><input type="checkbox" id="wk" checked> Include separate worked answer key</label></p><div class="row"><button id="wg">Generate worksheet</button><button id="wp" class="secondary" disabled>Print / Save PDF</button></div><div id="preview"></div></section><h2>Choose your world</h2><div class="grid" id="worlds"><button class="mode" data-world="Beauty Lab">✧ <b>Beauty Lab</b><small>Nails, lashes & precision</small></button><button class="mode" data-world="Fashion Studio">♢ <b>Fashion Studio</b><small>Patterns & design</small></button><button class="mode" data-world="Hero Academy">⚡ <b>Hero Academy</b><small>Shield & rescue missions</small></button><button class="mode" data-world="Olympus Quests">🏛 <b>Olympus Quests</b><small>Mythology & temple puzzles</small></button></div>
+<nav id="app-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#progress">Progress</a></nav><section id="cloud"><h2>Cloud student profile</h2><p>Use a nickname, not your real name. Sign in on each device to access your saved work.</p><div id="mvlogin"><label>Username <input id="mvname" autocomplete="username"></label> <label>Password <input id="mvpass" type="password" autocomplete="current-password"></label><p class="row"><button id="mvin">Sign in</button><button id="mvcreate" class="secondary">Create profile</button></p></div><div id="mvactive" hidden><p id="mvwho"></p><div class="row"><button id="mvsave">Save this device to cloud</button><button id="mvload" class="secondary">Load cloud progress</button><button id="mvout" class="secondary">Sign out</button></div></div><p id="mvstatus" aria-live="polite"></p></section><section><h2>Geometry Rush & Coding Studio</h2><p>Play a scrolling obstacle course and write real JavaScript or Python commands in a separate studio.</p><a href="/play">Launch game and coding studio</a></section><section><h2>Curriculum roadmap</h2><p>The Learn screen lists all 12 topics and numbered lessons in the order they appear in Savvas enVision Geometry.</p><a href="#learn">Open the textbook roadmap</a></section><section id="worksheet"><h2>Printable worksheet studio</h2><p>Generate fresh, open-response practice. Print on paper or save as PDF using your browser.</p><label>Section<select id="wt"><option value="all">Mixed Chapter 5</option><option value="0">5-1 Bisectors</option><option value="1">5-2 Centers and circles</option><option value="2">5-3 Medians and altitudes</option><option value="3">5-4 Triangle inequalities</option><option value="4">5-5 Hinge theorem</option></select></label><div class="grid"><label>Difficulty<select id="wd"><option value="0">Classroom practice</option><option value="1">Advanced algebra</option></select></label><label>Questions<select id="wn"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label></div><p><label><input type="checkbox" id="wk" checked> Include separate worked answer key</label></p><div class="row"><button id="wg">Generate worksheet</button><button id="wp" class="secondary" disabled>Print / Save PDF</button></div><div id="preview"></div></section><h2>Choose your world</h2><div class="grid" id="worlds"><button class="mode" data-world="Beauty Lab">✧ <b>Beauty Lab</b><small>Nails, lashes & precision</small></button><button class="mode" data-world="Fashion Studio">♢ <b>Fashion Studio</b><small>Patterns & design</small></button><button class="mode" data-world="Hero Academy">⚡ <b>Hero Academy</b><small>Shield & rescue missions</small></button><button class="mode" data-world="Olympus Quests">🏛 <b>Olympus Quests</b><small>Mythology & temple puzzles</small></button></div>
 <section id="mission"><h2>Mission control</h2><label for="topic">Select a class section</label><select id="topic"><option value="all">All sections · mixed review</option><option value="0">5-1 · Perpendicular & angle bisectors</option><option value="1">5-2 · Circumcenter & incenter</option><option value="2">5-3 · Medians & altitudes</option><option value="3">5-4 · Triangle inequalities</option><option value="4">5-5 · Hinge theorem</option></select><p id="worldline" class="muted">Current world: Beauty Lab</p><div class="row"><button id="start">Start practice</button><button class="secondary" id="boss">Chapter boss · 10 questions</button><button class="secondary" id="retry">Retry missed questions</button></div></section>
 <section id="quiz" hidden aria-live="polite"><div class="row"><span class="pill" id="tag"></span><span class="pill" id="count"></span></div><progress id="bar" value="0" max="10"></progress><h2 id="question" style="margin-top:14px"></h2><div id="diagram"></div><div id="choices"></div><button id="hint" class="secondary">Reveal a hint</button><p id="hinttext" hidden></p><div id="feedback" hidden></div><p><button id="next" hidden>Next challenge →</button></p></section>
 <section><h2>Interactive triangle lab</h2><p>Move the slider to change the included angle between two sides of length 6. Watch the opposite side grow. This is the Hinge Theorem in motion.</p><label for="angle">Included angle: <b id="av">60°</b></label><input type="range" id="angle" min="10" max="170" value="60"><svg id="hinge" viewBox="0 0 340 250" role="img" aria-label="Interactive isosceles triangle"></svg><p>Opposite side: <b id="length"></b> units</p><hr style="border:0;border-top:1px solid #eee"><h3>Center finder</h3><p>Change the triangle shape and choose a center to see the construction lines.</p><label for="shape">Triangle shape</label><select id="shape"><option value="acute">Acute</option><option value="right">Right</option><option value="obtuse">Obtuse</option></select><label for="center">Center</label><select id="center"><option value="centroid">Centroid (medians)</option><option value="circumcenter">Circumcenter (perpendicular bisectors)</option><option value="incenter">Incenter (angle bisectors)</option><option value="orthocenter">Orthocenter (altitudes)</option></select><svg id="centers" viewBox="0 0 340 250" role="img" aria-label="Triangle center construction"></svg><p id="centerinfo"></p></section>
@@ -69,8 +91,8 @@ body.playing main{max-width:none;height:100%;display:block;padding:0}
 <p role="status"></p><p data-flight-stats></p>
 <details data-proof hidden><summary>Why it works</summary><p></p></details>
 </section>
-<script type="module" src="/campaign.js?v=fixed-screen-2"></script>
-<section id="gamelab"><div class="pill">NEW · GAME LAB</div><h2>Build it. Run it. Debug it.</h2><p>Use geometry to control your world. No multiple-choice answers here.</p><label>Mission<select id="glmode"><option value="0">Code Hero · midpoint portal</option><option value="1">Olympus · balance the platform</option><option value="2">Hero shield · circumcenter</option><option value="3">Geometry Rush · bridge engineering</option><option value="4">Beauty Lab · angle design</option><option value="5">Olympus · hinge gate</option><option value="6">Code Hero · orthocenter</option><option value="7">Beauty Lab · incircle</option><option value="8">Level creator · design your own portal</option></select></label><div id="glcreator" hidden><p>Enter two tower coordinates (integers 0–10, with distinct towers).</p><div class="grid"><label>Ax<input id="gla" type="number" value="2" min="0" max="10"></label><label>Ay<input id="glb" type="number" value="2" min="0" max="10"></label><label>Bx<input id="glc" type="number" value="8" min="0" max="10"></label><label>By<input id="gld" type="number" value="6" min="0" max="10"></label></div><button id="glbuild">Build level</button></div><h3 id="gltitle"></h3><p id="glprompt"></p><svg id="glscene" viewBox="0 0 440 300" role="img" aria-label="Interactive mission scene" style="background:#17132e;max-height:340px"></svg><label for="glcode">Program your action</label><textarea id="glcode" rows="2" spellcheck="false" style="width:100%;font:16px monospace;padding:12px;border:1px solid #b9a5d5;border-radius:10px"></textarea><p class="muted" id="glsyntax"></p><div class="row"><button id="glrun">▶ Run program</button><button id="glhint" class="secondary">Hint</button><button id="glnew" class="secondary">New mission</button></div><p id="glfeedback" aria-live="polite"></p><div id="glproof" hidden><h3>Prove your reasoning</h3><p id="glproofprompt"></p><textarea id="glreason" rows="3" style="width:100%;font:inherit" placeholder="Explain the theorem and your calculation."></textarea><button id="glsave">Save explanation</button><p class="muted">Explanations are saved for review, not automatically graded.</p></div><h3>Mission record</h3><p id="glstats"></p><details><summary>Review saved explanations</summary><div id="glhistory"></div></details></section><section id="games"><h2>Game arcade</h2><p>Choose a challenge. Each correct answer earns a star for this round.</p><div class="row"><button onclick="arcStart(0)">Nail symmetry</button><button onclick="arcStart(1)">Salon design</button><button onclick="arcStart(2)">Hero shield</button><button onclick="arcStart(3)">Olympus gate</button></div><h3 id="arcTitle"></h3><div id="arcVisual"></div><p id="arcPrompt"></p><div id="arcChoices"></div><p id="arcFeedback" aria-live="polite"></p><button id="arcNext" hidden>Next round</button></section><section><h2>Study vault</h2><div id="lessons"></div></section><section id="progress"><h2>Progress report</h2><div id="report"></div><p class="muted">Progress is saved on this browser when local storage is available. Mastery requires at least 3 different correct questions in a section and at least 80% accuracy on first attempts.</p><button class="secondary" id="reset">Reset progress</button> <button class="secondary" id="export">Export progress</button> <label>Restore progress <input id="import" type="file" accept="application/json"></label></section></main><footer>MathVerse · Original practice based on Chapter 5 class notes · No account needed</footer>
+<script type="module" src="/campaign.js?v=guided-learning-1"></script>
+<section id="gamelab"><div class="pill">NEW · GAME LAB</div><h2>Build it. Run it. Debug it.</h2><p>Use geometry to control your world. No multiple-choice answers here.</p><label>Mission<select id="glmode"><option value="0">Code Hero · midpoint portal</option><option value="1">Olympus · balance the platform</option><option value="2">Hero shield · circumcenter</option><option value="3">Geometry Rush · bridge engineering</option><option value="4">Beauty Lab · angle design</option><option value="5">Olympus · hinge gate</option><option value="6">Code Hero · orthocenter</option><option value="7">Beauty Lab · incircle</option><option value="8">Level creator · design your own portal</option></select></label><div id="glcreator" hidden><p>Enter two tower coordinates (integers 0–10, with distinct towers).</p><div class="grid"><label>Ax<input id="gla" type="number" value="2" min="0" max="10"></label><label>Ay<input id="glb" type="number" value="2" min="0" max="10"></label><label>Bx<input id="glc" type="number" value="8" min="0" max="10"></label><label>By<input id="gld" type="number" value="6" min="0" max="10"></label></div><button id="glbuild">Build level</button></div><h3 id="gltitle"></h3><p id="glprompt"></p><svg id="glscene" viewBox="0 0 440 300" role="img" aria-label="Interactive mission scene" style="background:#17132e;max-height:340px"></svg><label for="glcode">Program your action</label><textarea id="glcode" rows="2" spellcheck="false" style="width:100%;font:16px monospace;padding:12px;border:1px solid #b9a5d5;border-radius:10px"></textarea><p class="muted" id="glsyntax"></p><div class="row"><button id="glrun">▶ Run program</button><button id="glhint" class="secondary">Hint</button><button id="glnew" class="secondary">New mission</button></div><p id="glfeedback" aria-live="polite"></p><div id="glproof" hidden><h3>Prove your reasoning</h3><p id="glproofprompt"></p><textarea id="glreason" rows="3" style="width:100%;font:inherit" placeholder="Explain the theorem and your calculation."></textarea><button id="glsave">Save explanation</button><p class="muted">Explanations are saved for review, not automatically graded.</p></div><h3>Mission record</h3><p id="glstats"></p><details><summary>Review saved explanations</summary><div id="glhistory"></div></details></section><section id="games"><h2>Game arcade</h2><p>Choose a challenge. Each correct answer earns a star for this round.</p><div class="row"><button onclick="arcStart(0)">Nail symmetry</button><button onclick="arcStart(1)">Salon design</button><button onclick="arcStart(2)">Hero shield</button><button onclick="arcStart(3)">Olympus gate</button></div><h3 id="arcTitle"></h3><div id="arcVisual"></div><p id="arcPrompt"></p><div id="arcChoices"></div><p id="arcFeedback" aria-live="polite"></p><button id="arcNext" hidden>Next round</button></section><section><h2>Guided geometry</h2><div id="guided-learn"></div><div id="lessons"></div></section><section id="progress"><h2>Progress report</h2><div id="report"></div><p class="muted">Progress is saved on this browser when local storage is available. Mastery requires at least 3 different correct questions in a section and at least 80% accuracy on first attempts.</p><button class="secondary" id="reset">Reset progress</button> <button class="secondary" id="export">Export progress</button> <label>Restore progress <input id="import" type="file" accept="application/json"></label></section></main><footer>MathVerse · Original practice based on Chapter 5 class notes · No account needed</footer>
 <script>
 const lessons=[['5-1 · Bisectors','Perpendicular bisector: cuts a segment in half at 90°. A point on it is equally far from the endpoints; the converse also holds. Angle bisector: splits an angle into equal angles. A point on it has equal perpendicular distances to the sides; the converse requires perpendicular distances. Proof tools: SAS, AAS, HL, CPCTC.'],['5-2 · Centers and circles','Circumcenter: intersection of perpendicular bisectors; equal distances to vertices; center of the circumcircle. Incenter: intersection of angle bisectors; equal perpendicular distances to sides; center of the incircle. The incenter is always inside. Circumcenter can be inside, on, or outside.'],['5-3 · Medians and altitudes','Median: vertex to opposite midpoint. Centroid: medians meet; vertex-to-centroid is 2/3 of the full median, centroid-to-midpoint is 1/3. Coordinate centroid = average of the three x and y coordinates. Altitude: perpendicular from a vertex to opposite side or its extension. Orthocenter: altitudes meet.'],['5-4 · Inequalities','Largest angle faces longest side. Smallest angle faces shortest side. For sides a, b and unknown x: |a−b| < x < a+b. Two shortest sides must sum to more than the longest. Triangle angles sum to 180°. Equal sides have equal opposite angles.'],['5-5 · Hinge theorem','If two pairs of corresponding sides are equal, the triangle with larger included angle has longer third side. Converse: longer third side means larger included angle. Always verify the two equal side pairs.'],['Coordinate toolkit','Distance = √((x₂−x₁)²+(y₂−y₁)²). Midpoint = ((x₁+x₂)/2,(y₁+y₂)/2). Slope = (y₂−y₁)/(x₂−x₁). Perpendicular slopes are negative reciprocals, except horizontal/vertical pairs. Circumcenter: intersect two perpendicular bisectors. Orthocenter: intersect two altitudes.'],['Compass constructions','Perpendicular bisector: draw equal-radius arcs from endpoints (radius greater than half the segment); join arc intersections. Angle bisector: draw an arc from vertex crossing both rays, then equal arcs from those crossings; join vertex to their intersection. For circumcircle or incircle construct two appropriate bisectors first; use vertex distance or perpendicular side distance as radius.']];
 // topic, prompt, choices, correct index, explanation, hint, optional diagram
@@ -113,4 +135,398 @@ function parse(s){let match=s.trim().match(/^([A-Za-z]+)\s*\(([^()]*)\)\s*;?$/);
 el('glrun').onclick=()=>{if(done)return;let vals=parse(el('glcode').value);if(!vals){el('glfeedback').textContent='Syntax error. Replace the placeholders with numbers or fractions. No arbitrary code is executed.';return}tries++;record.attempts++;let ok=vals.every((n,i)=>close(n,m.answer[i]));if(ok){done=true;record.solved++;if(tries===1&&!used)record.first++;el('glrun').disabled=true;el('glproof').hidden=false;el('glproofprompt').textContent=m.proof}el('glfeedback').textContent=ok?'Mission complete! Now explain why your program worked.':'Not quite. Observe the result, check the theorem and debug your command.';cancelAnimationFrame(frame);let begin=performance.now();function tick(now){let f=Math.min(1,(now-begin)/750);scene(vals,ok,f);if(f<1)frame=requestAnimationFrame(tick)}frame=requestAnimationFrame(tick);persist()};
 el('glhint').onclick=()=>{if(!used&&!done){record.hints++;used=true;persist()}el('glfeedback').textContent=m.hint};el('glnew').onclick=()=>start();el('glmode').onchange=()=>{el('glcreator').hidden=el('glmode').value!=='8';start()};el('glbuild').onclick=()=>{let p=['gla','glb','glc','gld'].map(id=>el(id).value.trim()===''?NaN:Number(el(id).value));if(p.some(n=>!Number.isInteger(n)||n<0||n>10)||(p[0]===p[2]&&p[1]===p[3])){el('glfeedback').textContent='Choose distinct towers with integer coordinates from 0 to 10.';return}start(p)};el('glsave').onclick=()=>{let reason=el('glreason').value.trim();if(reason.length<15){el('glfeedback').textContent='Add your calculation and theorem before saving.';return}record.history.push({title:m.title,reason});record.history=record.history.slice(-100);el('glsave').disabled=true;el('glfeedback').textContent='Explanation saved for review.';persist()};start();
 })();
-</script><script>(()=>{const e=id=>document.getElementById(id),keys=['geo5-v1','mathverse-lab-v1','mv-rush-v1','mv-story-v1'];let rev=null,name=null,last='',busy=false;const status=t=>e('mvstatus').textContent=t;function snapshot(){let p={};for(let k of keys){let v=localStorage.getItem(k);if(v)p[k]=JSON.parse(v)}return p}async function api(path,method='GET',body){let r=await fetch('/api/'+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}function active(n){name=n;e('mvlogin').hidden=!!n;e('mvactive').hidden=!n;e('mvwho').textContent=n?'Signed in as '+n:''}async function load(ask=true){let d=await api('progress');if(ask&&!confirm('Replace progress on this device with cloud progress?'))return;for(let k of keys){if(d.progress[k])localStorage.setItem(k,JSON.stringify(d.progress[k]));else localStorage.removeItem(k)}sessionStorage.setItem('mv_loaded',d.name);location.reload()}async function save(){if(!name||busy)return;busy=true;try{let p=snapshot(),d=await api('progress','PUT',{progress:p,revision:rev});rev=d.revision;last=JSON.stringify(p);status('Cloud saved.')}catch(x){status(x.message)}finally{busy=false}}async function login(create){try{let d=await api('account','POST',{name:e('mvname').value,password:e('mvpass').value,create});e('mvpass').value='';let p=await api('progress');rev=p.revision;active(d.name);if(create){if(confirm('Copy current device progress into this new profile?')){sessionStorage.setItem('mv_loaded',name);await save()}else await load(false)}else await load(false)}catch(x){status(x.message)}}e('mvin').onclick=()=>login(false);e('mvcreate').onclick=()=>login(true);e('mvsave').onclick=()=>save();e('mvload').onclick=()=>load().catch(x=>status(x.message));e('mvout').onclick=async()=>{try{await api('logout','POST',{});sessionStorage.removeItem('mv_loaded');for(let k of keys)localStorage.removeItem(k);location.reload()}catch(x){status(x.message)}};api('progress').then(d=>{rev=d.revision;active(d.name);last=JSON.stringify(snapshot());if(sessionStorage.getItem('mv_loaded')!==d.name){load(false);return}status('Cloud connected. Save manually or automatically while this page is open.')}).catch(()=>{});setInterval(()=>{if(name&&sessionStorage.getItem('mv_loaded')===name&&JSON.stringify(snapshot())!==last)save()},5000)})();</script></html>
+</script><script>(()=>{const e=id=>document.getElementById(id),keys=['geo5-v1','mathverse-lab-v1','mv-rush-v1','mv-story-v1','mv-learn-v1'];let rev=null,name=null,last='',busy=false;const status=t=>e('mvstatus').textContent=t;function snapshot(){let p={};for(let k of keys){let v=localStorage.getItem(k);if(v)p[k]=JSON.parse(v)}return p}async function api(path,method='GET',body){let r=await fetch('/api/'+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}function active(n){name=n;e('mvlogin').hidden=!!n;e('mvactive').hidden=!n;e('mvwho').textContent=n?'Signed in as '+n:''}async function load(ask=true){let d=await api('progress');if(ask&&!confirm('Replace progress on this device with cloud progress?'))return;for(let k of keys){if(d.progress[k])localStorage.setItem(k,JSON.stringify(d.progress[k]));else localStorage.removeItem(k)}sessionStorage.setItem('mv_loaded',d.name);location.reload()}async function save(){if(!name||busy)return;busy=true;try{let p=snapshot(),d=await api('progress','PUT',{progress:p,revision:rev});rev=d.revision;last=JSON.stringify(p);status('Cloud saved.')}catch(x){status(x.message)}finally{busy=false}}async function login(create){try{let d=await api('account','POST',{name:e('mvname').value,password:e('mvpass').value,create});e('mvpass').value='';let p=await api('progress');rev=p.revision;active(d.name);if(create){if(confirm('Copy current device progress into this new profile?')){sessionStorage.setItem('mv_loaded',name);await save()}else await load(false)}else await load(false)}catch(x){status(x.message)}}e('mvin').onclick=()=>login(false);e('mvcreate').onclick=()=>login(true);e('mvsave').onclick=()=>save();e('mvload').onclick=()=>load().catch(x=>status(x.message));e('mvout').onclick=async()=>{try{await api('logout','POST',{});sessionStorage.removeItem('mv_loaded');for(let k of keys)localStorage.removeItem(k);location.reload()}catch(x){status(x.message)}};api('progress').then(d=>{rev=d.revision;active(d.name);last=JSON.stringify(snapshot());if(sessionStorage.getItem('mv_loaded')!==d.name){load(false);return}status('Cloud connected. Save manually or automatically while this page is open.')}).catch(()=>{});setInterval(()=>{if(name&&sessionStorage.getItem('mv_loaded')===name&&JSON.stringify(snapshot())!==last)save()},5000)})();</script><script type="module">
+
+const q = (prompt, answer, distractors, why) => ({prompt, answer, distractors, why});
+const skill = (title, rule, steps, check) => ({title, rule, steps, check});
+const lessons = [
+{
+  id:'1-3', page:21, title:'Midpoint and Distance',
+  skills:[
+    skill('Find the midpoint','The midpoint is halfway along a segment. Average x with x and y with y.',
+      ['Use endpoints A(2, 1) and B(8, 5).','Average the x-values: (2 + 8) ÷ 2 = 5.','Average the y-values: (1 + 5) ÷ 2 = 3. The midpoint is (5, 3).'],
+      q('What is the midpoint of (−2, 4) and (6, 8)?','(2, 6)',['(4, 12)','(4, 6)','(6, 2)'],'Average the x-values to get 2 and the y-values to get 6.')),
+    skill('Find the distance','Horizontal and vertical changes are the legs of a right triangle. Use the Pythagorean theorem to find the straight-line distance.',
+      ['From (1, 2) to (4, 6), the horizontal change is 3 and the vertical change is 4.','Square and add: 3² + 4² = 25.','Take the square root: the distance is 5 units.'],
+      q('What is the distance from (0, 0) to (6, 8)?','10 units',['14 units','100 units','2 units'],'√(6² + 8²) = √100 = 10.'))
+  ],
+  quiz:[
+    q('A segment runs from (−5, 1) to (2, 7). Find its midpoint.','(−1.5, 4)',['(−3, 8)','(1.5, 4)','(−1.5, 3)'],'The x-values average to −1.5; the y-values average to 4.'),
+    q('What is the straight-line distance from (−2, 3) to (3, 15)?','13 units',['17 units','7 units','169 units'],'The changes are 5 and 12, so the distance is √169 = 13.'),
+    q('A segment starts at (2, 4) and its midpoint is (5, 1). Where does it end?','(8, −2)',['(3, −3)','(7, 5)','(8, 2)'],'From the start to the midpoint, move right 3 and down 3. Repeat that move to reach the endpoint.')
+  ]
+},
+{
+  id:'5-1', page:203, title:'Perpendicular and Angle Bisectors',
+  skills:[
+    skill('Find points equally far from two endpoints','A perpendicular bisector crosses a segment at its midpoint at 90°. A point on that line is equally far from both endpoints, and the converse holds.',
+      ['Let A(0, 0) and B(8, 0) be two markers. Their midpoint is (4, 0).','AB is horizontal, so draw the vertical line x = 4 through the midpoint.','A point such as (4, 3) is 5 units from each marker: √(4² + 3²) = 5.'],
+      q('Which line is the perpendicular bisector from (2, 1) to (2, 9)?','y = 5',['x = 2','x = 5','y = 4'],'The midpoint is (2, 5). A horizontal line is perpendicular to the vertical segment.')),
+    skill('Split an angle into equal parts','An angle bisector splits one angle into two equal angles. A point on the bisector is equally far from the two sides, measured perpendicularly.',
+      ['A design guide opens 74°. Locate the vertex where its sides meet.','Divide 74° by 2 to get 37°. Draw the bisector 37° from either side.','To compare distances from a point on that ray to the sides, draw a perpendicular to each side.'],
+      q('An angle is 56°. What angle does its bisector make with either side?','28°',['34°','56°','112°'],'The two equal parts must add to 56°, so each is 28°.'))
+  ],
+  quiz:[
+    q('Point P is 7 cm from A and 7 cm from B, where A and B are different points. What must be true?','P lies on the perpendicular bisector of AB.',['P is the midpoint of AB.','P lies on segment AB.','P lies on an angle bisector at A.'],'Equal distances to the endpoints place P on the perpendicular bisector. P need not be on the segment.'),
+    q('The two parts of a bisected angle measure (2x + 8)° and (3x − 7)°. Find x.','15',['1','8','23'],'Set 2x + 8 = 3x − 7. Both half-angles are 38° when x = 15.'),
+    q('A point inside an angle is on its bisector. Its perpendicular distance to one side is 6 cm. What is its perpendicular distance to the other side?','6 cm',['3 cm','12 cm','Cannot be found'],'The perpendicular distances from a point on the bisector to both sides are equal.')
+  ]
+},
+{
+  id:'5-2', page:213, title:'Bisectors in Triangles',
+  skills:[
+    skill('Locate the circumcenter','The perpendicular bisectors of a triangle’s sides meet at the circumcenter. It is equally far from the three vertices.',
+      ['Use the right triangle A(0, 0), B(6, 0), C(0, 8).','Draw the perpendicular bisectors x = 3 for AB and y = 4 for AC.','They meet at (3, 4). The circle centered there with radius 5 passes through A, B, and C.'],
+      q('What does a triangle’s circumcircle pass through?','All three vertices',['All three side midpoints','The three altitude feet','Only the longest side’s midpoint'],'The center is equally far from all three vertices. Those are the points on the circumcircle.')),
+    skill('Locate the incenter','The interior angle bisectors meet at the incenter. Its equal perpendicular distances to the three sides give the incircle radius.',
+      ['Imagine a circular badge inside a triangular frame, touching all three sides.','From its center draw a perpendicular to each edge. Each segment is a radius.','If one radius is 3 cm, the other two perpendicular distances are also 3 cm.'],
+      q('Which lines should you draw to find the center of a circle tangent to all three sides?','Interior angle bisectors',['Perpendicular bisectors','Medians','Altitudes'],'An interior angle bisector keeps its points equally far from both sides of that angle.'))
+  ],
+  quiz:[
+    q('For a right triangle with hypotenuse endpoints (6, 0) and (0, 10), where is its circumcenter?','(3, 5)',['(0, 0)','(6, 10)','(3, 10)'],'In a right triangle the circumcenter is the hypotenuse midpoint.'),
+    q('The perpendicular distance from a triangle’s incenter to one side is 4.5 cm. What is the incircle diameter?','9 cm',['4.5 cm','2.25 cm','13.5 cm'],'The given distance is the radius. Double it to get 9 cm.'),
+    q('A designer wants a circle through three corner lights. Which condition should the center satisfy?','Equal distances to the three lights',['Equal distances to the three sides','Equal distances to the side midpoints','Equal angles from a single corner'],'The lights are the vertices. The circumcenter gives a single radius that reaches all three.')
+  ]
+},
+{
+  id:'5-3', page:222, title:'Medians and Altitudes',
+  skills:[
+    skill('Find a median and its centroid','A median joins a vertex to the midpoint of the opposite side. The three medians meet at the centroid.',
+      ['Suppose the median from A to midpoint M is 15 cm.','The centroid G divides that median in a 2:1 ratio from A.','Divide 15 by 3 to get 5 cm per part. AG = 10 cm and GM = 5 cm.'],
+      q('The full median is 21 cm. How far is the centroid from its vertex?','14 cm',['7 cm','10.5 cm','21 cm'],'The vertex-to-centroid length is two thirds of the median: (2/3) × 21 = 14.')),
+    skill('Identify an altitude and the orthocenter','An altitude starts at a vertex and meets the line containing the opposite side at 90°. The three altitude lines meet at the orthocenter.',
+      ['For a right triangle with legs meeting at A, each leg is perpendicular to the other.','For the altitude from B, use BA. For the altitude from C, use CA.','Both meet at A, so the orthocenter is at the right-angle vertex.'],
+      q('What determines where an altitude meets the opposite side line?','It meets at a right angle.',['It always meets at the midpoint.','It always splits the vertex angle in half.','It always meets the longest side.'],'Perpendicularity is what defines an altitude. A median is defined by the midpoint.'))
+  ],
+  quiz:[
+    q('A centroid is 8 cm from the midpoint of a side along a median. How long is the full median?','24 cm',['16 cm','12 cm','8 cm'],'The shorter segment is one third of the full median, so multiply by 3.'),
+    q('A right triangle has right angle at (2, 3). Where is its orthocenter?','(2, 3)',['(0, 0)','The centroid','The hypotenuse midpoint'],'The two legs serve as altitudes and intersect at the right-angle vertex.'),
+    q('A segment starts at vertex C and ends at the midpoint of AB. No right angle is marked. Which name is guaranteed?','Median',['Altitude','Angle bisector','Perpendicular bisector'],'A vertex-to-opposite-midpoint segment is a median regardless of its angle.')
+  ]
+},
+{
+  id:'5-4', page:230, title:'Inequalities in One Triangle',
+  skills:[
+    skill('Decide whether three lengths make a triangle','The sum of the two shortest sides must be greater than the longest side.',
+      ['Try side lengths 4, 6, and 9. Identify 9 as the longest.','Add the two shorter sides: 4 + 6 = 10.','10 > 9, so the lengths form a triangle. Equality would make a straight line.'],
+      q('Which set can form a triangle?','5, 7, 11',['4, 5, 9','3, 5, 10','2, 7, 10'],'5 + 7 = 12, which is strictly greater than 11. The other sets fail the strict inequality.')),
+    skill('Match longer sides with larger angles','Within the same triangle, a larger angle lies opposite a longer side.',
+      ['Suppose AB = 9, BC = 6, and CA = 4.','Find the longest side: AB. Its opposite vertex is C.','Angle C is largest. The smallest angle is B, opposite the shortest side CA.'],
+      q('In triangle XYZ, angle Y is largest. Which side is longest?','XZ',['XY','YZ','Not enough information'],'XZ is the only side that does not touch vertex Y, so it lies opposite angle Y.'))
+  ],
+  quiz:[
+    q('Two sides are 7 cm and 12 cm. What is the shortest possible whole-number third side?','6 cm',['5 cm','4 cm','19 cm'],'The third side must be greater than 12 − 7 = 5, so the least whole number is 6.'),
+    q('In triangle ABC, AB = 8, BC = 10, and CA = 6. Which angle is smallest?','B',['A','C','All are equal'],'CA is the shortest side. Its opposite angle is B.'),
+    q('Two braces are 8 and 11 units long. Which range allows a third side x to form a triangle?','3 < x < 19',['3 ≤ x ≤ 19','0 < x < 19','8 < x < 11'],'The third side must be strictly between the difference and sum of the other two.')
+  ]
+},
+{
+  id:'5-5', page:237, title:'Inequalities in Two Triangles',
+  skills:[
+    skill('Compare openings with the Hinge Theorem','When two triangles have matching pairs of side lengths, the larger included angle has the longer opposite side.',
+      ['Imagine two hinges, each with arms of 5 cm and 9 cm.','Open one to 40° and the other to 75°. These are the included angles.','The 75° hinge puts the arm tips farther apart, so its third side is longer.'],
+      q('Two triangles each have arms of 6 and 10 units. One included angle is 52° and the other is 61°. Which triangle has the longer third side?','The 61° triangle',['The 52° triangle','Both have the same third side','Cannot determine'],'The matching arms let you compare the included angles. The larger angle gives the longer third side.')),
+    skill('Use the converse to compare angles','When those two pairs of sides match, the triangle with the longer third side has the larger included angle.',
+      ['Both triangles have two sides measuring 7 and 8 units.','Their third sides measure 9 and 12 units. Compare those unmatched lengths.','The triangle with third side 12 has the larger angle between its 7-unit and 8-unit sides.'],
+      q('Matching pairs of sides are 6 and 9. The remaining sides are 8 in triangle P and 10 in triangle Q. Which has the larger angle between the matched sides?','Triangle Q',['Triangle P','The angles are equal','Cannot determine'],'Triangle Q has the longer opposite side, so its included angle is larger by the converse.'))
+  ],
+  quiz:[
+    q('Two gates each have arms of 4 and 7 units. Which angle yields the widest opening?','110°',['45°','60°','90°'],'With equal arm lengths, the widest included angle gives the greatest distance between the tips.'),
+    q('Two triangles have matching sides of 8 and 10. Their third sides are 11 and 13. Which third side is opposite the smaller included angle?','11 units',['13 units','8 units','10 units'],'The converse compares the unmatched sides. The shorter third side is opposite the smaller included angle.'),
+    q('Two triangles have included angles of 75° and 55°, but their arm lengths are unknown. Can you conclude which has the longer opposite side using the Hinge Theorem?','No, the matching side lengths have not been established.',['Yes, the 75° triangle always has the longer side.','Yes, the 55° triangle always has the longer side.','The opposite sides must be equal.'],'The Hinge Theorem requires two pairs of matching sides. The angle measurements alone are insufficient.')
+  ]
+}];
+
+lessons.unshift({
+  id:'1-1', page:5, title:'Measuring Segments and Angles',
+  skills:[
+    skill('Measure and combine segments','A segment has two endpoints. On a number line its length is the absolute difference of the coordinates. If B is between A and C, AB + BC = AC.',
+      ['Mark A at −4, B at 1, and C at 6. The points are collinear (on one line).','Find AB = |1 − (−4)| = 5 and BC = |6 − 1| = 5.','Add the two parts to find AC = 10. Check directly: |6 − (−4)| = 10.'],
+      q('Point M is between L and N. If LM = 9 and LN = 16, what is MN?','7 units',['25 units','9 units','16 units'],'Subtract the known part from the whole: 16 − 9 = 7.')),
+    skill('Measure and combine angles','An angle is made of two rays with a common vertex. The middle letter names the vertex. If a ray lies inside an angle, the two smaller angles add to the whole.',
+      ['For ∠ABC, put the protractor center at B and align its zero with ray BA.','Use that same scale to read where BC crosses. Suppose the reading is 105°.','If ray BD is inside and ∠ABD is 38°, then ∠DBC is 105° − 38° = 67°.'],
+      q('Ray QS lies inside ∠PQR. If ∠PQS is 27° and ∠SQR is 41°, what is ∠PQR?','68°',['14°','41°','54°'],'Add the adjacent angle measures: 27° + 41° = 68°.'))
+  ],
+  quiz:[
+    q('What is the distance on a number line between −8 and 3?','11 units',['5 units','−11 units','8 units'],'Distance is the magnitude of the difference: |3 − (−8)| = 11.'),
+    q('M is between A and C. AM = 2x + 3, MC = x + 4, and AC = 22. Find x.','5',['7','9','15'],'Add the parts: 3x + 7 = 22, giving x = 5. The parts are 13 and 9.'),
+    q('Ray BD lies inside ∠ABC. If ∠ABC is 96° and ∠DBC is 29°, find ∠ABD.','67°',['125°','58°','96°'],'Subtract the known part: 96° − 29° = 67°. Both angles share vertex B.')
+  ]
+});
+lessons.push({
+  id:'7-5', page:337, title:'Proportions in Triangles',
+  skills:[
+    skill('Set up a side-splitter proportion','A line parallel to one side of a triangle divides the other two sides proportionally. Match top part with top part and bottom part with bottom part.',
+      ['A in triangle ABC is at the top. D lies on AB and E lies on AC, with DE parallel to BC.','If AD = 4, DB = 6, and AE = 10, write AD/DB = AE/EC, so 4/6 = 10/EC.','Cross-multiply: 4 × EC = 60, so EC = 15. Check: 4/6 = 10/15.'],
+      q('With DE parallel to BC, AD = 3, DB = 5, and AE = 6. What is EC?','10 units',['8 units','3.6 units','11 units'],'The top part doubles from 3 to 6. The bottom part must double from 5 to 10.')),
+    skill('Use the triangle midsegment','A midsegment joins the midpoints of two sides, is parallel to the third side, and is half as long as that third side.',
+      ['Mark D and E halfway along AB and AC.','The small triangle ADE has scale factor 1/2 relative to ABC.','If BC is 18 cm, then its parallel midsegment DE is 9 cm.'],
+      q('A triangle’s midsegment is 7.5 cm. How long is the side parallel to it?','15 cm',['3.75 cm','7.5 cm','22.5 cm'],'Double 7.5 cm to get the full corresponding side.'))
+  ],
+  quiz:[
+    q('In triangle ABC, D lies on AB and E on AC, with DE parallel to BC. AD = 5, DB = 8, and AE = 15. Find EC.','24 units',['12 units','23 units','39 units'],'AE is three times AD. EC must be three times DB: 3 × 8 = 24.'),
+    q('A midsegment of a triangular frame is 11.5 cm. What is the length of the parallel side?','23 cm',['5.75 cm','11.5 cm','34.5 cm'],'The full side is double the midsegment: 23 cm.'),
+    q('A parallel segment cuts off a top triangle. One side is 6 cm in the top triangle and 15 cm in the whole triangle. The whole base is 25 cm. What is the top triangle’s base?','10 cm',['15 cm','4 cm','12.5 cm'],'The small-to-large scale factor is 6/15 = 2/5. Multiply 25 by 2/5 to get 10.')
+  ]
+});
+const topics = [
+  ['Foundations of Geometry',2,'Measuring Segments and Angles@5|Basic Constructions@13|Midpoint and Distance@21|Inductive Reasoning@27|Conditional Statements@35|Deductive Reasoning@43|Writing Proofs@51|Indirect Proof@58'],
+  ['Parallel and Perpendicular Lines',68,'Properties of Parallel Lines@71|Proving Lines Parallel@78|Parallel Lines and Triangles@86|Slopes of Parallel and Perpendicular Lines@93'],
+  ['Transformations',104,'Reflections@107|Translations@115|Rotations@123|Classification of Rigid Motion@131|Symmetry@138'],
+  ['Triangle Congruence',148,'Congruence@151|Isosceles and Equilateral Triangles@159|Proving and Applying SAS and SSS@169|Proving and Applying ASA and AAS@176|Congruence in Right Triangles@184|Congruence in Overlapping Triangles@190'],
+  ['Relationships in Triangles',200,'Perpendicular and Angle Bisectors@203|Bisectors in Triangles@213|Medians and Altitudes@222|Inequalities in One Triangle@230|Inequalities in Two Triangles@237'],
+  ['Quadrilaterals and Other Polygons',246,'The Polygon Angle-Sum Theorems@249|Kites and Trapezoids@257|Properties of Parallelograms@268|Proving a Quadrilateral Is a Parallelogram@274|Properties of Special Parallelograms@283|Conditions of Special Parallelograms@290'],
+  ['Similarity',302,'Dilations@305|Similarity Transformations@314|Proving Triangles Similar@321|Similarity in Right Triangles@328|Proportions in Triangles@337'],
+  ['Right Triangles and Trigonometry',346,'Right Triangles and the Pythagorean Theorem@349|Trigonometric Ratios@358|Law of Sines@365|Law of Cosines@371|Problem Solving With Trigonometry@378'],
+  ['Coordinate Geometry',386,'Polygons in the Coordinate Plane@389|Proofs Using Coordinate Geometry@397|Circles in the Coordinate Plane@404|Parabolas in the Coordinate Plane@410'],
+  ['Circles',420,'Arcs and Sectors@423|Tangent Lines to a Circle@431|Chords@440|Inscribed Angles@448|Secant Lines and Segments@455'],
+  ['Two- and Three-Dimensional Models',466,'Three-Dimensional Figures and Cross Sections@469|Volumes of Prisms and Cylinders@474|Pyramids and Cones@484|Spheres@491'],
+  ['Probability',500,'Probability Events@503|Conditional Probability@511|Permutations and Combinations@519|Probability Distributions@526|Expected Value@534|Probability and Decision Making@541']
+];
+const review = {
+  id:'review-5', title:'Topic 5 mixed review', page:243, skills:[],
+  quiz:[
+    q('What line must contain every point equally far from (−4, 2) and (6, 2)?','x = 1',['y = 2','x = 5','y = 1'],'The segment is horizontal and its midpoint is (1, 2). Its perpendicular bisector is vertical.'),
+    q('Which triangle center is the same perpendicular distance from each side?','Incenter',['Centroid','Circumcenter','Orthocenter'],'The interior angle bisectors meet at the incenter, which is equidistant from the sides.'),
+    q('The distance from a vertex to the centroid along a median is 12 units. What is the full median length?','18 units',['24 units','16 units','36 units'],'The 12 units are two of the three equal parts. Each part is 6 units, so the median is 18.'),
+    q('A triangle has sides 4 and 9. Which integer can be the third side?','12',['5','13','14'],'The third side must be strictly between 5 and 13. Only 12 fits.'),
+    q('Two triangles have matching pairs of sides. Triangle R has the larger unmatched side. What follows?','R has the larger angle between its matched sides.',['R has the smaller angle between its matched sides.','The angles between matched sides are equal.','There is no relationship between the included angles.'],'By the converse of the Hinge Theorem, the longer unmatched side lies opposite the larger included angle.')
+  ]
+};
+
+const key = 'mv-learn-v1';
+const root = document.querySelector('#guided-learn');
+const library = document.querySelector('#lessons');
+const records = new Map(lessons.concat(review).map(lesson => [lesson.id, lesson]));
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+let topic = 5;
+let active = null;
+let revealCount = 1;
+let refreshStatus = () => {};
+
+function node(tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+function action(text, handler, secondary = false) {
+  const el = node('button', text, secondary ? 'secondary' : '');
+  el.type = 'button';
+  el.addEventListener('click', handler);
+  return el;
+}
+function row(...items) {
+  const el = node('div', null, 'row lesson-actions');
+  el.append(...items);
+  return el;
+}
+function render(...items) {
+  root.replaceChildren(...items);
+  root.closest('section').scrollTop = 0;
+}
+function title(text) {
+  const h = node('h3', text, 'lesson-title');
+  h.tabIndex = -1;
+  return h;
+}
+function focusTitle() {
+  root.querySelector('.lesson-title')?.focus({preventScroll:true});
+}
+function progress() {
+  return saved[active.id] ??= {step:0, answers:{}, errors:{}, attempts:0, best:null, last:null};
+}
+function save() {
+  try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
+  refreshStatus();
+}
+function score(lesson) {
+  const best = saved[lesson.id]?.best;
+  if (best != null) return best === lesson.quiz.length ? 'Quiz passed · ' + best + '/' + lesson.quiz.length :
+    'Review recommended · best ' + best + '/' + lesson.quiz.length;
+  return saved[lesson.id]?.step ? 'In progress' : 'Ready to start';
+}
+const subject = node('section');
+subject.id = 'lesson-progress';
+subject.hidden = true;
+document.querySelector('#progress').prepend(subject);
+refreshStatus = () => {
+  const list = node('ul');
+  lessons.concat(review).forEach(lesson => list.append(node('li', lesson.id + ' · ' + lesson.title + ' · ' + score(lesson))));
+  subject.replaceChildren(node('h3','Guided lesson progress'), list);
+};
+subject.hidden = false;
+refreshStatus();
+
+function start(id) {
+  active = records.get(id);
+  revealCount = 1;
+  showLesson();
+  focusTitle();
+}
+function showTopics() {
+  active = null;
+  library.hidden = true;
+  const picker = node('select');
+  picker.id = 'lesson-topic';
+  topics.forEach(([name],i) => picker.add(new Option((i + 1) + ' · ' + name, i + 1)));
+  picker.value = topic;
+  picker.onchange = () => { topic = Number(picker.value); showTopics(); root.querySelector('select').focus(); };
+  const label = node('label','Textbook topic');
+  label.htmlFor = picker.id;
+  const [name, page, entries] = topics[topic - 1];
+  const catalog = node('ul', null, 'lesson-catalog');
+  entries.split('|').forEach((entry,i) => {
+    const id = topic + '-' + (i + 1);
+    const [name, page] = entry.split('@');
+    const lesson = records.get(id);
+    const li = node('li');
+    if (lesson) {
+      const button = action(id + ' · ' + name, () => start(id));
+      li.append(button, node('small','p. ' + page + ' · ' + score(lesson)));
+    } else {
+      li.append(node('span',id + ' · ' + name), node('small','p. ' + page + ' · Textbook reference'));
+    }
+    catalog.append(li);
+  });
+  if (topic === 5) {
+    const li = node('li');
+    li.append(action(review.title, () => start(review.id)),node('small','p. 243 · ' + score(review)));
+    catalog.append(li);
+  }
+  const notes = action('Quick reference notes', () => {
+    library.hidden = !library.hidden;
+    notes.setAttribute('aria-expanded', String(!library.hidden));
+  },true);
+  notes.setAttribute('aria-expanded','false');
+  notes.setAttribute('aria-controls','lessons');
+  render(node('p','Companion to Savvas enVision Geometry Common Core. Choose the lesson number from class, or start with 1-1 to rebuild the basics.','lesson-intro'),
+    row(action('Start with 1-1', () => { topic = 1; start('1-1'); },true), notes),
+    label, picker, title(name + ' · p. ' + page), catalog);
+}
+function goToLessons() {
+  showTopics();
+  focusTitle();
+}
+function advance(state) {
+  state.step++;
+  revealCount = 1;
+  save();
+  showLesson();
+  focusTitle();
+}
+function ask(item, state, stage, guided, heading, total) {
+  const prompt = node('p',item.prompt,'lesson-question');
+  const group = node('div',null,'lesson-choices');
+  group.setAttribute('role','group');
+  prompt.id = 'lesson-question';
+  group.setAttribute('aria-labelledby',prompt.id);
+  const feedback = node('p',null,'lesson-feedback');
+  feedback.setAttribute('role','status');
+  const answer = state.answers[stage];
+  const options = item.distractors.slice();
+  options.splice((stage + active.id.charCodeAt(0)) % 4, 0, item.answer);
+  const next = action(guided ? 'Continue lesson' : stage + 1 === total ? 'See quiz results' : 'Next quiz question', () => advance(state));
+  next.disabled = answer == null;
+  options.forEach(option => {
+    const pick = action(option, () => {
+      if (guided && option !== item.answer) {
+        state.errors[stage] = (state.errors[stage] || 0) + 1;
+        save();
+        pick.disabled = true;
+        feedback.textContent = 'Try again. Go back to the worked example if you need a reminder.';
+        const retry = [...group.querySelectorAll('button')].find(button => !button.disabled);
+        retry?.focus({preventScroll:true});
+        return;
+      }
+      state.answers[stage] = option;
+      save();
+      group.querySelectorAll('button').forEach(button => {button.disabled = true;});
+      pick.classList.add('is-picked');
+      feedback.textContent = guided ? item.why : 'Answer recorded.';
+      next.disabled = false;
+      next.focus({preventScroll:true});
+    },true);
+    pick.disabled = answer != null;
+    pick.classList.toggle('is-picked', option === answer);
+    group.append(pick);
+  });
+  if (answer != null) feedback.textContent = guided ? item.why : 'Answer recorded.';
+  else if (guided && state.errors[stage]) feedback.textContent = 'Try again, or review the worked example.';
+  const support = guided ? action('Review example', () => {
+    const unit = active.skills[Math.floor(stage / 2)];
+    const example = node('ol');
+    unit.steps.forEach(line => example.append(node('li',line)));
+    feedback.replaceChildren(node('strong',unit.rule),example);
+  },true) : null;
+  return [heading,prompt,group,feedback,row(next,...(support ? [support] : []))];
+}
+function showLesson() {
+  const state = progress();
+  const lesson = active;
+  const guidedCount = lesson.skills.length * 2;
+  const quizCount = lesson.quiz.length;
+  const total = lesson.skills.length ? guidedCount + quizCount : quizCount;
+  const stage = state.step;
+  const top = row(action('← Lessons', goToLessons,true),node('span',lesson.page ? 'Textbook p. ' + lesson.page : ''));
+  const heading = title(lesson.id === review.id ? lesson.title : lesson.id + ' · ' + lesson.title);
+  const meter = node('progress');
+  meter.max = total;
+  meter.value = Math.min(stage, total);
+  meter.setAttribute('aria-label','Lesson progress');
+  const intro = [top,heading,meter];
+  if (stage >= total) {
+    const answers = lesson.quiz.map((item,i) => state.answers[total - quizCount + i] === item.answer);
+    const result = answers.filter(Boolean).length;
+    if (state.last == null) {
+      state.last = result;
+      state.best = Math.max(state.best ?? 0, result);
+      state.attempts++;
+      save();
+    }
+    const details = node('ul', null, 'lesson-results');
+    lesson.quiz.forEach((item,i) => {
+      if (answers[i]) return;
+      const li = node('li');
+      li.append(node('strong',item.prompt),node('p',item.why));
+      details.append(li);
+    });
+    render(...intro,node('h4','Quiz results · ' + result + '/' + quizCount),
+      node('p',result === quizCount ? 'You answered every question correctly on this attempt.' : 'Review the explanations for the questions you missed. Then work through the lesson again.'),details,
+      row(action(lesson.skills.length ? 'Review lesson and retry' : 'Retry mixed review', () => {
+        state.step = 0;
+        state.answers = {};
+        state.errors = {};
+        state.last = null;
+        revealCount = 1;
+        save();
+        showLesson();
+        focusTitle();
+      }),action('Back to lessons',goToLessons,true)));
+    return;
+  }
+  if (lesson.skills.length && stage < guidedCount) {
+    const concept = lesson.skills[Math.floor(stage / 2)];
+    if (stage % 2 === 0) {
+      const steps = node('ol',null,'lesson-steps');
+      concept.steps.slice(0,revealCount).forEach(line => steps.append(node('li',line)));
+      const complete = revealCount >= concept.steps.length;
+      render(...intro,node('p','Worked example ' + (Math.floor(stage / 2) + 1) + ' of ' + lesson.skills.length,'lesson-kicker'),
+        node('h4',concept.title),node('p',concept.rule),steps,
+        row(complete ? action('Check my understanding', () => advance(state)) : action('Show next step', () => {
+          revealCount++;
+          showLesson();
+          root.querySelector('.lesson-actions:last-child button')?.focus({preventScroll:true});
+        })));
+      return;
+    }
+    render(...intro,...ask(concept.check,state,stage,true,node('h4','Check your understanding'),total));
+    return;
+  }
+  const index = stage - (total - quizCount);
+  render(...intro,...ask(lesson.quiz[index],state,stage,false,node('h4','Quiz · question ' + (index + 1) + ' of ' + quizCount),total));
+}
+showTopics();
+
+</script></html>

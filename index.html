@@ -65,6 +65,10 @@ body.playing main{max-width:none;height:100%;display:block;padding:0}
  .lesson-catalog small{color:#5b476c}
 .curriculum-search{margin:12px 0}
 .curriculum-search input{display:block;width:100%;padding:9px;border:1px solid #b8a4cb;border-radius:8px;font:inherit}
+ .lesson-data{border-collapse:collapse;width:min(100%,430px);margin:8px 0;font-size:.86rem}
+.lesson-data caption{text-align:left;font-weight:700;margin-bottom:4px}
+.lesson-data td,.lesson-data th{padding:4px 6px;border:1px solid #d7cbe6;text-align:center}
+.lesson-data th{background:#f3ebfa}
 .curriculum-group{padding:8px 0;border-bottom:1px solid #eee5f7}
 .lesson-catalog button{padding:5px 9px}
 .lesson-kicker{font-size:.84rem;color:#624d77;font-weight:650}
@@ -515,10 +519,117 @@ const probabilityReview = {
   ]
 };
 const topicReviews = new Map([[5,review],[12,probabilityReview]]);
+
+const probabilityLab = {
+  id:'12-6-lab', page:544, title:'12-6 Extension · Capacity and test results',
+  skills:[
+    skill('Calculate the chance of exceeding capacity','“More than” means add the probabilities of every possible outcome above the limit. Use a binomial model only when the trial assumptions are reasonable.',
+      ['A maker space has 3 seats and accepts 5 reservations. Suppose each person independently shows up with probability 1/2.'],
+      q('With 4 reservations, 3 seats and independent 1/2 show-up chances, what is the probability there are too few seats?','1/16',['1/4','1/8','5/16'],'All four people must show up to exceed three seats. Multiply (1/2)⁴.')),
+    skill('Read false positives and false negatives','Compare the test result with the known truth, then use the group named after “given” as the denominator.',
+      ['A classroom sensor flags battery faults. First compare each sensor result with the verified status.'],
+      q('In this table, what fraction of negative results came from devices that actually had a fault?','1/8',['1/5','1/10','1/3'],'There are 80 negative results, including 10 faulty devices. The requested fraction is 10/80.'))
+  ],
+  quiz:[
+    q('A workshop has 2 seats and takes 4 reservations. Each person independently shows up with probability 1/2. Find the chance of exceeding capacity.','5/16',['1/16','4/16','11/16'],'Three show-ups can happen in four ways and four show-ups in one way. There are 16 equally likely attendance patterns.'),
+    q('A detector flagged 25 items, of which 5 were actually sound. Among all 80 sound items, 5 were flagged. What fraction of flagged items were sound?','1/5',['1/16','1/4','3/5'],'The question starts with the flagged group, so divide 5 by 25. Dividing by 80 would instead give the flag rate among sound items.'),
+    q('A rule permits overbooking only if the chance of turning someone away is below 10%. A model estimates that chance at 12%. What does the rule say?','Do not overbook under this rule.',['Overbook because most trips have space.','Overbook because 12% is below 10%.','The estimate gives no basis for applying the rule.'],'The estimated risk is greater than the stated limit.')
+  ]
+};
+probabilityLab.skills[0].steps.push(
+  'Over capacity means exactly four or exactly five people show up. Of the 32 equally likely patterns, five have exactly four show-ups and one has five.',
+  'Add the probabilities: 5/32 + 1/32 = 3/16, or 18.75%. Compare that risk with the acceptable limit.'
+);
+probabilityLab.skills[1].table = {
+  caption:'Classroom sensor results for 100 devices',
+  columns:['Verified status','Positive','Negative','Total'],
+  rows:[['Faulty',15,10,25],['Sound',5,70,75],['Total',20,80,100]]
+};
+probabilityLab.skills[1].steps.push(
+  'Of 20 positive results, 5 came from sound devices. So P(sound | positive) = 5/20 = 1/4.',
+  'Of 75 sound devices, 5 were flagged. So P(positive | sound) = 5/75 = 1/15. These are different probabilities.'
+);
+
+const glossary = [
+  ['Acute angle','Ángulo agudo','A positive angle smaller than 90°. A 35° opening is acute.','1-1','G2'],
+  ['Acute triangle','Triángulo acutángulo','A triangle whose three angles are all smaller than 90°.','2-3','G2'],
+  ['Adjacent angles','Ángulos adyacentes','Two angles side by side with a common vertex and ray and no overlapping interiors.','1-1','G2'],
+  ['Alternate interior angles','Ángulos alternos internos','Angles between two lines and on opposite sides of a transversal. They match in measure if the two lines are parallel.','2-1','G2'],
+  ['Altitude of a triangle','Altura de un triángulo','The perpendicular segment from a vertex to the line through the opposite side. Its foot can lie outside the triangle.','5-3','G2'],
+  ['Angle','Ángulo','The opening formed by two rays that start at the same point. That point is the vertex.','1-1','G3'],
+  ['Angle bisector','Bisectriz de un ángulo','A ray through the vertex that splits an angle into two equal measures. It splits a 68° angle into two 34° angles.','5-1','G3'],
+  ['Angle of elevation or depression','Ángulo de elevación o depresión','The angle between a horizontal reference line and a sight line above or below it.','8-5','G3'],
+  ['Arc length','Longitud del arco','The distance along a curved arc. A quarter-circle arc with radius 6 has length 3π.','10-1','G3'],
+  ['Area','Área','The amount of flat space enclosed by a figure, measured in square units.','9-1','G4'],
+  ['Biconditional','Bicondicional','An “if and only if” statement. It asserts that both the conditional and its converse hold.','1-5','G4'],
+  ['Binomial experiment','Experimento binomial','A fixed number of independent trials with two outcome categories and the same success probability each time.','12-4','G4'],
+  ['Binomial probability','Probabilidad binomial','Count the ways the successes can be arranged, then multiply by the probability of one such arrangement.','12-4','G4'],
+  ['Cavalieri’s principle','Principio de Cavalieri','Two solids of the same height have equal volume if their cross sections at corresponding heights always have equal area.','11-3','G4'],
+  ['Central angle','Ángulo central','An angle whose vertex is the circle’s center and whose sides lie along radii.','10-1','G5'],
+  ['Centroid','Centroide','Where the three medians meet. It lies two thirds of the way from each vertex to the opposite midpoint.','5-3','G5'],
+  ['Chord','Cuerda','A segment with both ends on a circle. A diameter is a chord through the center.','10-3','G5'],
+  ['Circle','Círculo','All points in a plane at a fixed distance from one center. In coordinates, that distance is the radius.','9-3','G5'],
+  ['Circumcenter','Circuncentro','Where the perpendicular bisectors of a triangle’s sides meet. It is equally far from the three vertices.','5-2','G5'],
+  ['Circumference','Circunferencia','The perimeter of a circle, equal to 2πr. A radius of 5 gives circumference 10π.','10-1','G6'],
+  ['Collinear points','Puntos colineales','Points that can all be placed on a single straight line.','1-1','G6'],
+  ['Combination','Combinación','A selection where order does not matter. Choosing Mia and Alex produces the same pair as choosing Alex and Mia.','12-3','G6'],
+  ['Compass','Compás','A drawing tool that holds a fixed distance for drawing arcs or copying a length.','1-2','G6'],
+  ['Complement of an event','Complemento de un suceso','Every outcome outside the event. If the event’s probability is 0.7, its complement has probability 0.3.','12-1','G6'],
+  ['Complementary angles','Ángulos complementarios','Two angles whose measures add to 90°. They can be in different places.','1-1','G7'],
+  ['Composite solid','Figura geométrica compuesta','A solid made from smaller solids. Add nonoverlapping volumes or subtract the volume of a removed part.','11-3','G7'],
+  ['Composition of rigid motions','Composición de movimientos rígidos','A sequence of distance-preserving moves, each applied to the result of the preceding move.','3-4','G7'],
+  ['Compound event','Suceso compuesto','An event described by combining conditions, such as rolling an even number or a number greater than four.','12-1','G7'],
+  ['Concentric circles','Círculos concéntricos','Circles in the same plane with the same center. Different radii give different concentric circles.','9-3','G7'],
+  ['Concurrent lines','Rectas concurrentes','Three or more lines passing through one common point.','5-2','G8'],
+  ['Conditional statement','Enunciado condicional','An if–then claim. The if part is the hypothesis. The then part is the conclusion.','1-5','G8'],
+  ['Conditional probability','Probabilidad condicional','The chance of A when B is known to have happened. Restrict the denominator to the outcomes in B.','12-2','G8'],
+  ['Cone','Cono','A solid with a circular base tapering to a vertex. Use the perpendicular height, not the slant height, to calculate volume.','11-3','G8'],
+  ['Congruent figures','Figuras congruentes','Figures with equal size and shape. A sequence of rigid motions can map one onto the other.','4-1','G9'],
+  ['Congruent arcs','Arcos congruentes','Arcs of equal angular measure on the same circle or on circles of equal radius.','10-1','G9'],
+  ['Conjecture','Conjetura','A claim suggested by a pattern that still needs to be proved or disproved.','1-4','G10'],
+  ['Contrapositive','Contrapositivo','For “if P then Q,” the contrapositive is “if not Q then not P.” The two statements are logically equivalent.','1-5','G10'],
+  ['Converse','Expresión recíproca','Swap the hypothesis and conclusion. A true conditional can have a false converse.','1-5','G10'],
+  ['Coordinate plane','Plano de coordenadas','A horizontal x-axis and vertical y-axis meet at the origin. An ordered pair gives a point’s position relative to both.','9-1','G11'],
+  ['Coordinate proof','Prueba de coordenadas','A proof that places a figure in the plane and establishes its properties with algebra, often using variable coordinates.','9-2','G11'],
+  ['Corresponding angles','Ángulos correspondientes','Angles in the same relative position at two crossings by a transversal. Parallel lines make them equal.','2-1','G11'],
+  ['Counterexample','Contraejemplo','One case that satisfies a claim’s conditions but fails its conclusion. It disproves a universal claim.','1-4','G12'],
+  ['Cross section','Sección de corte','The flat shape made where a plane cuts a solid. A slice through the center of a sphere makes its largest circular cross section.','11-1','G12'],
+  ['Cylinder','Cilindro','A solid with matching circular bases in parallel planes. Its perpendicular height can differ from a slanted side length.','11-2','G12'],
+  ['Deductive reasoning','Razonamiento deductivo','Use facts and valid rules of logic to reach a conclusion that must follow.','1-6','G12'],
+  ['Dependent events','Sucesos dependientes','Events for which knowing one occurred changes the probability of the other.','12-2','G13'],
+  ['Diameter','Diámetro','A segment through the center from one side of a circle or sphere to the other. Its length is twice the radius.','9-3','G13'],
+  ['Dilation','Dilatación','A transformation that scales distances from a fixed center by a common positive factor.','7-1','G13'],
+  ['Directrix','Directriz','The fixed line in a parabola’s definition. Each point on the parabola is equally far from the line and the focus.','9-4','G13'],
+  ['Equidistant','Equidistante','The same distance from two or more things. The midpoint of a segment is equidistant from the two endpoints.','5-1','G14'],
+  ['Equilateral triangle','Triángulo equilátero','A triangle with three equal side lengths. Each angle measures 60°.','4-2','G14'],
+  ['Expected value','Valor esperado','A long-run average found by weighting each outcome by its probability. It need not be a possible result of one trial.','12-5','G15'],
+  ['Experimental probability','Probabilidad experimental','The fraction of recorded trials in which an event actually happened.','12-4','G15'],
+  ['Exterior angle','Ángulo exterior','An angle formed by one polygon side and the extension of an adjacent side. In a triangle it equals the sum of the two nonadjacent interior angles.','2-3','G15'],
+  ['Factorial','Factorial','For a positive integer n, n! multiplies the integers from 1 through n. For example, 5! = 120. By definition 0! = 1.','12-3','G15'],
+  ['Fundamental counting principle','Principio fundamental de conteo','For successive choices with fixed numbers of options, multiply the counts. Three shirts and four pants give 12 outfits.','12-3','G16'],
+  ['Geometric mean','Media geométrica','For two positive numbers a and b, the geometric mean is √(ab). The geometric mean of 4 and 9 is 6.','7-4','G16'],
+  ['Geometric probability','Probabilidad geométrica','When locations are uniformly distributed, use a ratio of favorable length, area, or volume to the corresponding total measure.','12-1','G16'],
+  ['Glide reflection','Reflexión deslizada','Reflect in a line, then translate in a direction parallel to that line.','3-4','G16'],
+  ['Great circle','Círculo máximo','The circle formed when a plane cuts a sphere through its center. It separates two hemispheres.','11-4','G16'],
+  ['Hypotenuse','Hipotenusa','The side opposite the right angle in a right triangle. It is the longest side.','8-1','G17'],
+  ['Incenter','Incentro','Where a triangle’s interior angle bisectors meet. It is equally far from the three side lines.','5-2','G17'],
+  ['Independent events','Sucesos independientes','Knowing one event occurred does not change the probability of the other. For independent events, P(A and B) = P(A) × P(B).','12-2','G17'],
+  ['Indirect proof','Prueba indirecta','Assume the claim is false, then reason to a contradiction with a given fact or established result.','1-8','G17'],
+  ['Perpendicular lines','Rectas perpendiculares','Lines that meet at a right angle. A horizontal line and a vertical line are perpendicular.','2-4','G26'],
+  ['Point-slope form','Forma punto-pendiente','Write y − y₁ = m(x − x₁) for a nonvertical line through (x₁,y₁) with slope m.','2-4','G26'],
+  ['Point symmetry','Simetría central','A figure has point symmetry if a 180° turn about a point maps it onto itself.','3-5','G26'],
+  ['Polygon','Polígono','A closed flat figure with straight sides meeting at their endpoints. A diagonal connects non-neighboring vertices.','6-1','G27'],
+  ['Polyhedron','Poliedro','A solid with flat polygonal faces, joined at edges and vertices.','11-1','G27'],
+  ['Postulate','Postulado','A starting statement accepted without proof in a mathematical system.','1-7','G27'],
+  ['Prism','Prisma','A solid with parallel, congruent polygonal bases and parallelogram side faces. Its volume is base area times perpendicular height.','11-2','G27'],
+  ['False positive','Falso positivo','A test indicates a condition or fault is present even though it is absent. State which group is the denominator before calculating a percentage.','12-6-lab','545'],
+  ['False negative','Falso negativo','A test indicates a condition or fault is absent even though it is present. State which group is the denominator before calculating a percentage.','12-6-lab','545']
+].sort(([a],[b]) => a.localeCompare(b,'en'));
+
 const key = 'mv-learn-v1';
 const root = document.querySelector('#guided-learn');
 const library = document.querySelector('#lessons');
-const records = new Map(lessons.concat([...topicReviews.values()]).map(lesson => [lesson.id, lesson]));
+const records = new Map(lessons.concat(probabilityLab,[...topicReviews.values()]).map(lesson => [lesson.id, lesson]));
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
 let topic = 5;
@@ -575,7 +686,7 @@ subject.hidden = true;
 document.querySelector('#progress').prepend(subject);
 refreshStatus = () => {
   const list = node('ul');
-  lessons.concat([...topicReviews.values()]).forEach(lesson => list.append(node('li', lesson.id + ' · ' + lesson.title + ' · ' + score(lesson))));
+  lessons.concat(probabilityLab,[...topicReviews.values()]).forEach(lesson => list.append(node('li', lesson.id + ' · ' + lesson.title + ' · ' + score(lesson))));
   subject.replaceChildren(node('h3','Guided lesson progress'), list);
 };
 subject.hidden = false;
@@ -620,18 +731,30 @@ const lessonIndex = topics.map(([name,page,entries],i) => {
     const concepts = content ? content.skills.map(unit => unit.title + ' ' + unit.rule).join(' ') : referenceNotes[id] || '';
     return { id, title, page, searchText:[id,title,aliases[id] || '',concepts,'page ' + page].join(' ') };
   });
+  if (topicNumber === 12) items.push({
+    id:probabilityLab.id,title:probabilityLab.title,page:probabilityLab.page,
+    searchText:'12-6 probability decision making overbooking capacity binomial false positive false negative detection risk'
+  });
   const mixed = topicReviews.get(topicNumber);
   if (mixed) items.push({id:mixed.id,title:mixed.title,page:mixed.page,searchText:mixed.title + ' quiz checkpoint'});
   return {topicNumber,name,page,items};
 });
+function normalizeSearch(value) {
+  return value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+    .replace(/[–—]/g,'-').replace(/[^a-z0-9-]+/g,' ').trim();
+}
+function searchMatcher(query) {
+  const words = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  const matches = value => {
+    const text = normalizeSearch(value);
+    return words.length > 0 && words.every(word =>
+      text.includes(word) || (word.length > 3 && word.endsWith('s') && text.includes(word.slice(0,-1))));
+  };
+  return {words,matches};
+}
 function searchCurriculum(query) {
-  const clean = value => value.toLowerCase().replace(/[–—]/g,'-').replace(/[^a-z0-9-]+/g,' ').trim();
-  const words = clean(query).split(/\s+/).filter(Boolean);
+  const {words,matches} = searchMatcher(query);
   if (!words.length) return [];
-  const matches = value => words.every(word => {
-    const text = clean(value);
-    return text.includes(word) || (word.length > 3 && word.endsWith('s') && text.includes(word.slice(0,-1)));
-  });
   return lessonIndex.flatMap(group => {
     const topicMatch = matches(group.name + ' topic ' + group.topicNumber);
     const items = group.items.filter(item => matches(item.searchText) ||
@@ -657,10 +780,66 @@ function launchFromIndex(topicNumber,item) {
 function catalogItem(topicNumber,item) {
   const li = node('li');
   const content = records.get(item.id);
-  const label = item.id.startsWith('review') ? item.title : item.id + ' · ' + item.title;
+  const label = item.id.startsWith('review') || item.id === probabilityLab.id ? item.title : item.id + ' · ' + item.title;
   li.append(action(label, () => launchFromIndex(topicNumber,item), !content),
     node('small','p. ' + item.page + ' · ' + (content ? score(content) : 'Quick guide + textbook')));
   return li;
+}
+
+function glossaryMatches(query) {
+  if (!query.trim()) return glossary;
+  const {matches} = searchMatcher(query);
+  return glossary.filter(([english,spanish]) => matches(english + ' ' + spanish));
+}
+function termButton(entry,back) {
+  return action(entry[0] + ' · ' + entry[1], () => showTerm(entry,back),true);
+}
+function showTerm(entry,back) {
+  const [english,spanish,definition,id,page] = entry;
+  const group = lessonIndex.find(topic => topic.items.some(item => item.id === id));
+  const item = group?.items.find(item => item.id === id);
+  const translation = node('p',spanish,'lesson-kicker');
+  translation.lang = 'es';
+  render(row(action('← Back',back,true)),title(english),translation,node('p',definition),
+    node('p','Textbook reference · p. ' + page,'lesson-kicker'),
+    ...(item ? [row(action('Open ' + (id === probabilityLab.id ? item.title : id + ' · ' + item.title),
+      () => launchFromIndex(group.topicNumber,item)))] : []));
+  focusTitle();
+}
+function showGlossary(query = '') {
+  library.hidden = true;
+  const field = node('input');
+  field.type = 'search';
+  field.id = 'glossary-query';
+  field.placeholder = 'Try centroid or centroide';
+  field.value = query;
+  const label = node('label','Find a glossary term');
+  label.htmlFor = field.id;
+  const wrapper = node('div',null,'curriculum-search');
+  wrapper.append(label,field);
+  const caption = node('p',null,'lesson-kicker');
+  caption.setAttribute('role','status');
+  const list = node('ul',null,'lesson-catalog');
+  const prev = action('Previous terms',() => {page--;paint();},true);
+  const next = action('Next terms',() => {page++;paint();},true);
+  let page = 0;
+  const size = 7;
+  function paint() {
+    const results = glossaryMatches(field.value);
+    const offset = page * size;
+    caption.textContent = results.length ? (offset + 1) + '–' + Math.min(offset + size,results.length) + ' of ' + results.length + ' terms' : 'No terms found.';
+    prev.disabled = page === 0;
+    next.disabled = offset + size >= results.length;
+    list.replaceChildren(...results.slice(offset,offset + size).map(term => {
+      const li = node('li');
+      li.append(termButton(term,() => showGlossary(field.value)));
+      return li;
+    }));
+  }
+  field.addEventListener('input',() => {page = 0;paint();});
+  paint();
+  render(row(action('← Lessons',goToLessons,true)),title('English / Spanish glossary'),wrapper,caption,list,row(prev,next));
+  focusTitle();
 }
 function makeSearch() {
   const search = node('input');
@@ -674,14 +853,21 @@ function makeSearch() {
   const count = node('p',null,'lesson-kicker');
   count.setAttribute('role','status');
   const items = node('div');
-  results.append(count,items);
+  const vocabulary = node('div');
+  results.append(count,vocabulary,items);
   const paint = () => {
     searchQuery = search.value;
     results.hidden = !searchQuery.trim();
     const matches = searchCurriculum(searchQuery);
+    const terms = searchQuery.trim() ? glossaryMatches(searchQuery) : [];
+    vocabulary.replaceChildren();
+    if (terms.length) {
+      vocabulary.append(node('h4','Glossary matches'),row(...terms.slice(0,4).map(term => termButton(term,goToLessons))));
+      if (terms.length > 4) vocabulary.append(action('See all ' + terms.length + ' terms',() => showGlossary(searchQuery),true));
+    }
     const n = matches.reduce((sum,group) => sum + group.items.length,0);
     count.textContent = matches.length ? n + ' matching lessons across ' + matches.length + ' topics. Choose a topic or lesson.' :
-      'No matches. Try a textbook term or lesson number.';
+      terms.length ? terms.length + ' glossary matches.' : 'No matches. Try a textbook term or lesson number.';
     items.replaceChildren(...matches.map(group => {
       const card = node('div',null,'curriculum-group');
       const list = node('ul',null,'lesson-catalog');
@@ -721,7 +907,7 @@ function showTopics() {
   notes.setAttribute('aria-expanded','false');
   notes.setAttribute('aria-controls','lessons');
   render(node('p','Companion to Savvas enVision Geometry Common Core. Choose the lesson number from class, or start with 1-1 to rebuild the basics.','lesson-intro'),
-    row(action('Start with 1-1', () => { topic = 1; start('1-1'); },true), notes),
+    row(action('Start with 1-1', () => { topic = 1; start('1-1'); },true), action('Browse glossary',() => showGlossary(),true), notes),
     makeSearch(), label, picker, title(grouping.name + ' · p. ' + grouping.page), catalog);
 }
 function goToLessons() {
@@ -734,6 +920,30 @@ function advance(state) {
   save();
   showLesson();
   focusTitle();
+}
+
+function lessonTable(data) {
+  if (!data) return [];
+  const table = node('table',null,'lesson-data');
+  table.append(node('caption',data.caption));
+  const head = node('thead');
+  const headers = node('tr');
+  data.columns.forEach(label => {
+    const cell = node('th',label);
+    cell.scope = 'col';
+    headers.append(cell);
+  });
+  head.append(headers);
+  const body = node('tbody');
+  data.rows.forEach(([label,...values]) => {
+    const tr = node('tr');
+    const rowHeader = node('th',label);
+    rowHeader.scope = 'row';
+    tr.append(rowHeader,...values.map(value => node('td',String(value))));
+    body.append(tr);
+  });
+  table.append(head,body);
+  return [table];
 }
 function ask(item, state, stage, guided, heading, total) {
   const prompt = node('p',item.prompt,'lesson-question');
@@ -779,7 +989,8 @@ function ask(item, state, stage, guided, heading, total) {
     unit.steps.forEach(line => example.append(node('li',line)));
     feedback.replaceChildren(node('strong',unit.rule),example);
   },true) : null;
-  return [heading,prompt,group,feedback,row(next,...(support ? [support] : []))];
+  const table = guided ? lessonTable(active.skills[Math.floor(stage / 2)].table) : [];
+  return [heading,prompt,...table,group,feedback,row(next,...(support ? [support] : []))];
 }
 function showLesson() {
   const state = progress();
@@ -789,7 +1000,7 @@ function showLesson() {
   const total = lesson.skills.length ? guidedCount + quizCount : quizCount;
   const stage = state.step;
   const top = row(action('← Lessons', goToLessons,true),node('span',lesson.page ? 'Textbook p. ' + lesson.page : ''));
-  const heading = title(lesson.id.startsWith('review') ? lesson.title : lesson.id + ' · ' + lesson.title);
+  const heading = title(lesson.id.startsWith('review') || lesson.id === probabilityLab.id ? lesson.title : lesson.id + ' · ' + lesson.title);
   const meter = node('progress');
   meter.max = total;
   meter.value = Math.min(stage, total);
@@ -822,7 +1033,7 @@ function showLesson() {
         save();
         showLesson();
         focusTitle();
-      }),action('Back to lessons',goToLessons,true)));
+      }),action('Back to lessons',goToLessons,true),...(lesson.id === '12-6' ? [action('Try the 12-6 extension', () => start(probabilityLab.id))] : [])));
     return;
   }
   if (lesson.skills.length && stage < guidedCount) {
@@ -832,7 +1043,7 @@ function showLesson() {
       concept.steps.slice(0,revealCount).forEach(line => steps.append(node('li',line)));
       const complete = revealCount >= concept.steps.length;
       render(...intro,node('p','Worked example ' + (Math.floor(stage / 2) + 1) + ' of ' + lesson.skills.length,'lesson-kicker'),
-        node('h4',concept.title),node('p',concept.rule),steps,
+        node('h4',concept.title),node('p',concept.rule),...lessonTable(concept.table),steps,
         row(complete ? action('Check my understanding', () => advance(state)) : action('Show next step', () => {
           revealCount++;
           showLesson();

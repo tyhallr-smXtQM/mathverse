@@ -450,6 +450,7 @@ drawButton.onclick = () => {
     updateDrawButton();
 };
 function setSurface(view) {
+    activityArea.toggleAttribute('data-campaign', /^play-[0-7](?:~|$)/.test(view));
     if (view !== 'board') activityView = view;
     if (view !== visibleView) {
         visibleView = view;

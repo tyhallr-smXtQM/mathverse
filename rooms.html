@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MathVerse Group Rooms</title>
+  <link rel="stylesheet" href="/rooms.css">
+  <script type="module" src="/rooms.js"></script>
+</head>
+<body>
+  <header><a href="/#home">← MathVerse</a><strong>Group rooms</strong></header>
+  <main>
+    <section id="entry">
+      <h1>Do math together</h1>
+      <form id="join-form">
+        <label>Your nickname <input id="nickname" required maxlength="24" autocomplete="off"></label>
+        <label>Invite code <input id="invite" maxlength="16" autocapitalize="characters" autocomplete="off" placeholder="12-character code"></label>
+        <div class="actions"><button type="submit">Join group</button><button type="button" id="create">Create group</button></div>
+      </form>
+      <p id="entry-status" role="status"></p>
+    </section>
+    <section id="room" hidden>
+      <div class="room-header">
+        <h1>Group workspace</h1>
+        <div class="actions"><button id="copy">Copy invite link</button><code id="code"></code><button id="leave">Leave</button><button id="end" hidden>End for everyone</button></div>
+      </div>
+      <div class="room-controls">
+        <div class="actions"><button id="mic">Turn mic on</button><button id="enable-audio" hidden>Enable audio</button><button id="share" hidden>Share screen</button>
+          <label id="follow-option"><input type="checkbox" id="follow" checked> Follow host</label><span id="media-status" role="status"></span></div>
+        <details id="participants"><summary id="people-count">People</summary><ul id="people"></ul></details>
+      </div>
+      <nav class="actions room-tabs" aria-label="Room activities">
+        <button data-view="board" aria-pressed="true">Whiteboard</button>
+        <button data-view="learn" aria-pressed="false">Learn</button>
+        <button data-view="practice" aria-pressed="false">Practice</button>
+        <button data-view="games" aria-pressed="false">Games</button>
+        <button data-view="screen" aria-pressed="false" hidden>Host screen</button>
+        <button id="chat-toggle" aria-expanded="false" aria-controls="chat">Chat</button>
+      </nav>
+      <div class="body">
+        <div class="workspace">
+          <div id="board">
+            <div class="actions">
+              <label>Pen color <select id="pen"><option value="#6037a6">Purple</option><option value="#18668d">Blue</option><option value="#b12f54">Rose</option><option value="#241c36">Black</option></select></label>
+              <button id="clear" hidden>Clear board</button>
+            </div>
+            <canvas id="drawing" width="1200" height="800" aria-label="Shared whiteboard. Draw with a mouse, stylus, or touch."></canvas>
+          </div>
+          <iframe id="activity" title="MathVerse activity" hidden></iframe>
+          <video id="remote-screen" playsinline autoplay muted hidden></video>
+          <div id="local-audio" hidden></div>
+        </div>
+        <aside id="chat" hidden aria-label="Room chat">
+          <div id="messages" role="log" aria-live="polite"></div>
+          <form id="message-form"><input id="message" aria-label="Message" maxlength="400" required placeholder="Type a message"><button>Send</button></form>
+        </aside>
+      </div>
+      <p id="room-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

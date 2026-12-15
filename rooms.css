@@ -81,10 +81,10 @@ canvas{touch-action:none;object-fit:fill;flex:1;min-height:0}
 .workspace{display:flex;flex-direction:column;gap:6px}
 #board,#activity-area{flex:1;min-height:0}
 #activity-area{position:relative;contain:layout paint;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#efecf6}
-#activity-surface{position:absolute;left:50%;top:50%;width:390px;height:510px;transform:translate(-50%,-50%) scale(var(--activity-scale,1));transform-origin:center}
+#activity-surface{position:absolute;left:50%;top:0;width:390px;height:var(--activity-height,510px);transform:translateX(-50%) scale(var(--activity-scale,1));transform-origin:top center}
 #activity,#annotation{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
 #annotation{background:transparent;pointer-events:none}
-#annotation[data-drawing]{pointer-events:auto;cursor:crosshair}
+#annotation[data-drawing]{pointer-events:auto;cursor:crosshair;box-shadow:inset 0 0 0 2px var(--purple)}
 
 @media(max-width:375px){
   main{padding-inline:4px}

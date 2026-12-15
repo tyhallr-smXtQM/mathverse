@@ -158,6 +158,38 @@ body.playing main{max-width:none;height:100%;display:block;padding:0}
     .practice-actions,.home-destinations { grid-template-columns:1fr; }
   }
 }
+
+@media screen {
+  #learn-panel.catalog-view:not(:has(.curriculum-results:not([hidden]))):not(:has(#lessons:not([hidden]))) {
+    overflow:hidden;
+  }
+  #learn-panel.catalog-view:not(:has(.curriculum-results:not([hidden]))):not(:has(#lessons:not([hidden]))) #guided-learn {
+    height:100%; display:flex; flex-direction:column;
+  }
+  #learn-panel.catalog-view > h2 { display:none; }
+  .catalog-view #guided-learn .curriculum-filters { padding-bottom:4px; }
+  .catalog-view #guided-learn .lesson-title { font-size:1rem; margin:6px 0 4px; }
+  .catalog-viewport { flex:1 1 auto; min-height:88px; position:relative; }
+  .catalog-viewport .lesson-catalog { margin:0; }
+  .lesson-catalog li { display:block; padding:0; border:0; }
+  .lesson-catalog button { display:block; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .catalog-viewport .lesson-catalog button {
+    height:44px; padding:0 8px; background:transparent; border-radius:0;
+    border-bottom:1px solid var(--line); font-size:clamp(.85rem,3.5vw,1rem);
+  }
+  .catalog-viewport .lesson-catalog button:hover { background:#f1ecf8; }
+  .catalog-pager { height:44px; margin:0; gap:4px; align-items:center; justify-content:space-between; flex-wrap:nowrap; }
+  #guided-learn .catalog-pager button,#guided-learn .catalog-tools button { font-size:.78rem; padding:4px 8px; }
+  #guided-learn .catalog-pager span { font-size:.78rem; white-space:nowrap; }
+  #guided-learn .catalog-tools { margin:2px 0 0; gap:5px; }
+  .catalog-view:has(.curriculum-results:not([hidden])) .catalog-viewport,
+  .catalog-view:has(.curriculum-results:not([hidden])) #guided-learn > .lesson-title { display:none; }
+  @media(max-height:540px) {
+    #learn-panel.catalog-view { padding-block:7px; }
+    #learn-panel.catalog-view .curriculum-filters { gap:4px; }
+    #learn-panel.catalog-view #guided-learn .lesson-title { margin:2px 0; }
+  }
+}
 </style>
 <header><div class="eyebrow">YOUR PERSONAL MATH ACADEMY</div><h1>MathVerse ✦</h1><div>Relationships in triangles. Choose your world. Build your power.</div><div class="stats"><div><b id="xp">0</b><span>XP earned</span></div><div><b id="master">0/63</b><span>Lessons mastered</span></div><div><b id="streak">0</b><span>Current streak</span></div></div></header><main>
 <nav id="app-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#games">Games</a><a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#progress">Progress</a></nav><section id="cloud"><h2>Cloud student profile</h2><p>Use a nickname, not your real name. Sign in on each device to access your saved work.</p><div id="mvlogin"><label>Username <input id="mvname" autocomplete="username"></label> <label>Password <input id="mvpass" type="password" autocomplete="current-password"></label><p class="row"><button id="mvin">Sign in</button><button id="mvcreate" class="secondary">Create profile</button></p></div><div id="mvactive" hidden><p id="mvwho"></p><div class="row"><button id="mvsave">Save this device to cloud</button><button id="mvload" class="secondary">Load cloud progress</button><button id="mvout" class="secondary">Sign out</button></div></div><p id="mvstatus" aria-live="polite"></p></section><section><h2>Geometry Rush & Coding Studio</h2><p>Play a scrolling obstacle course and write real JavaScript or Python commands in a separate studio.</p><a href="/play">Launch game and coding studio</a></section><section><h2>Curriculum roadmap</h2><p>The Learn screen lists all 12 topics and numbered lessons in the order they appear in Savvas enVision Geometry.</p><a href="#learn">Open the textbook roadmap</a></section><section id="worksheet"><h2>Printable worksheet studio</h2><p>Generate fresh, open-response practice. Print on paper or save as PDF using your browser.</p><label>Section<select id="wt"><option value="all">Mixed Chapter 5</option><option value="0">5-1 Bisectors</option><option value="1">5-2 Centers and circles</option><option value="2">5-3 Medians and altitudes</option><option value="3">5-4 Triangle inequalities</option><option value="4">5-5 Hinge theorem</option></select></label><div class="grid"><label>Difficulty<select id="wd"><option value="0">Classroom practice</option><option value="1">Advanced algebra</option></select></label><label>Questions<select id="wn"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label></div><p><label><input type="checkbox" id="wk" checked> Include separate worked answer key</label></p><div class="row"><button id="wg">Generate worksheet</button><button id="wp" class="secondary" disabled>Print / Save PDF</button></div><div id="preview"></div></section>
@@ -1632,7 +1664,10 @@ function row(...items) {
   el.append(...items);
   return el;
 }
+let catalogObserver;
 function render(...items) {
+  catalogObserver?.disconnect();
+  root.closest('section').classList.remove('catalog-view');
   root.replaceChildren(...items);
   root.closest('section').scrollTop = 0;
 }
@@ -1765,8 +1800,11 @@ function catalogItem(topicNumber,item) {
   const li = node('li');
   const content = records.get(item.id);
   const label = item.id.startsWith('review') || item.id === probabilityLab.id ? item.title : item.id + ' · ' + item.title;
-  li.append(action(label, () => launchFromIndex(topicNumber,item), !content),
-    node('small','p. ' + item.page + ' · ' + (content ? score(content) : 'Quick guide + textbook')));
+  const open = action(label, () => launchFromIndex(topicNumber,item), !content);
+  const status = content ? score(content) : 'Quick guide';
+  open.title = label;
+  open.setAttribute('aria-description',status);
+  li.append(open);
   return li;
 }
 
@@ -1886,7 +1924,7 @@ function showTopics() {
   label.htmlFor = picker.id;
   const grouping = lessonIndex[topic - 1];
   const catalog = node('ul',null,'lesson-catalog');
-  grouping.items.forEach(item => catalog.append(catalogItem(topic,item)));
+
   const notes = action('Quick reference notes', () => {
     library.hidden = !library.hidden;
     notes.setAttribute('aria-expanded', String(!library.hidden));
@@ -1897,8 +1935,48 @@ function showTopics() {
   topicField.append(label,picker);
   const filters = node('div',null,'curriculum-filters');
   filters.append(makeSearch(),topicField);
-  render(filters, title(grouping.name + ' · p. ' + grouping.page), catalog,
-    row(action('Browse glossary',() => showGlossary(),true), notes));
+  const viewport = node('div',null,'catalog-viewport');
+  const position = node('span');
+  position.setAttribute('aria-live','polite');
+  const previous = action('← Previous',() => flip(-1),true);
+  const next = action('Next →',() => flip(1),true);
+  const pager = row(previous,position,next);
+  pager.classList.add('catalog-pager');
+  const entries = grouping.items.map(item => catalogItem(topic,item));
+  let offset = 0;
+  let perPage = 1;
+  function paint() {
+    catalog.replaceChildren(...entries.slice(offset,offset + perPage));
+    pager.hidden = entries.length <= perPage;
+    previous.disabled = offset === 0;
+    next.disabled = offset + perPage >= entries.length;
+    position.textContent = (offset + 1) + '–' + Math.min(offset + perPage,entries.length) + ' of ' + entries.length;
+  }
+  function flip(direction) {
+    offset += direction * perPage;
+    paint();
+    if (direction > 0 && next.disabled) previous.focus();
+    if (direction < 0 && previous.disabled) next.focus();
+  }
+  viewport.append(catalog,pager);
+  const tools = row(action('Browse glossary',() => showGlossary(),true), notes);
+  tools.classList.add('catalog-tools');
+  render(filters, title('Lessons'), viewport, tools);
+  root.closest('section').classList.add('catalog-view');
+  function fit() {
+    const available = viewport.clientHeight;
+    if (!available) return;
+    const rows = Math.floor(available / 44);
+    const count = rows >= entries.length ? entries.length : Math.max(1,Math.floor((available - 44) / 44));
+    if (count === perPage && catalog.children.length) return;
+    perPage = count;
+    offset = Math.floor(offset / perPage) * perPage;
+    paint();
+  }
+  paint();
+  fit();
+  catalogObserver = new ResizeObserver(fit);
+  catalogObserver.observe(viewport);
 }
 function goToLessons() {
   showTopics();

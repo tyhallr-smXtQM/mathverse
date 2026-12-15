@@ -11,7 +11,7 @@ section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:
 #entry{max-width:460px;margin:4vh auto}
 h1{font-size:clamp(20px,3vw,27px);margin:0 0 10px}
 label{display:block;font-size:.9rem}
-#entry input{display:block;width:100%;margin:4px 0 12px}
+#entry input{font-size:1rem;display:block;width:100%;margin:4px 0 12px}
 input,button,select{font:inherit;padding:8px;min-height:42px;border-radius:8px;border:1px solid var(--line)}
 input[type=checkbox]{min-height:0}
 button{color:var(--purple);background:#f1ebfa;cursor:pointer;font-weight:650}
@@ -47,6 +47,8 @@ body:has(#room:not([hidden])) main{flex:1;display:flex;margin-block:0}
 .workspace{flex:1;min-width:0;min-height:0}
 #board{position:relative}
 #drawing{position:absolute;inset:0;height:100%}
+#drawing:not([data-drawing]){pointer-events:none}
+#drawing[data-drawing]{cursor:crosshair}
 canvas,#activity{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:white}
 canvas{touch-action:none;object-fit:fill;flex:1;min-height:0}
 .workspace,#board,#annotation,.room-toolbar,.site-header summary{

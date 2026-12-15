@@ -15,11 +15,16 @@ new ResizeObserver(() => {
 }).observe(activityArea);
 const peers = new Map();
 const viewButtons = [...document.querySelectorAll('[data-view]')];
+const micButton = $('mic');
+const drawButton = $('annotate');
+const pen = $('pen');
+pen.onchange = () => pen.parentElement.style.setProperty('--pen-color',pen.value);
 let room, timer, lastEvent, lastView, queuedView, pointer, activeStroke, mic;
 let messages = [];
 let strokes = [];
 let frameReady = false;
 let visibleView = 'board';
+let activityView = 'learn';
 let scrollOffset = 0;
 
 
@@ -36,6 +41,10 @@ async function request(action, body = {}, session = room) {
 const send = (kind, payload, target) => request('event', {kind,payload,target});
 function status(text) { $('room-status').textContent = text; }
 function mediaStatus(text) { $('media-status').textContent = text; }
+function updateMicButton() {
+    micButton.setAttribute('aria-pressed',String(Boolean(mic)));
+    micButton.title = mic ? 'Mute mic' : 'Turn mic on';
+}
 function leave(message = '') {
     cancelAnimationFrame(paintFrame);
     clearTimeout(timer);
@@ -51,7 +60,7 @@ function leave(message = '') {
     $('entry').hidden = false;
     $('entry-status').textContent = message;
     $('follow').checked = true;
-    $('mic').textContent = 'Turn mic on';
+    updateMicButton();
     $('enable-audio').hidden = true;
     mediaStatus('');
 }
@@ -67,6 +76,7 @@ async function enter(action) {
         previousBroadcast = undefined;
         lastEvent = 0;
         lastView = 'board';
+        activityView = 'learn';
         queuedView = null;
         strokes = [];
         messages = [];
@@ -75,6 +85,7 @@ async function enter(action) {
         $('code').textContent = room.code;
         $('end').hidden = $('clear').hidden = !room.host;
         $('follow-option').hidden = room.host;
+        $('participants').open = false;
         $('entry').hidden = true;
         $('room').hidden = false;
         showView('board');
@@ -91,7 +102,7 @@ $('copy').onclick = async () => {
     const url = new URL(location.pathname,location.origin);
     url.searchParams.set('code',room.code);
     try { await navigator.clipboard.writeText(url.href); status('Invite link copied.'); }
-    catch { status('Share the code shown beside Copy invite link.'); }
+    catch { status('Share the code shown beside Copy invite.'); }
 };
 $('leave').onclick = () => { void request('leave').catch(() => {}); leave(); };
 $('end').onclick = async () => {
@@ -230,7 +241,7 @@ for (const canvas of [board,overlay]) {
         if (!room || pointer != null || event.button !== 0) return;
         pointer = event.pointerId;
         canvas.setPointerCapture(pointer);
-        activeStroke = {surface:visibleView, offset:canvas === board ? 0 : scrollOffset, color:$('pen').value, points:[point(event,canvas)]};
+        activeStroke = {surface:visibleView, offset:canvas === board ? 0 : scrollOffset, color:pen.value, points:[point(event,canvas)]};
         scheduleDraw();
     };
     canvas.onpointermove = event => {
@@ -251,11 +262,12 @@ for (const canvas of [board,overlay]) {
 }
 function setDrawing(enabled) {
     overlay.toggleAttribute('data-drawing',enabled);
-    $('annotate').setAttribute('aria-pressed',String(enabled));
-    $('annotate').textContent = enabled ? 'Stop drawing' : 'Draw on activity';
+    drawButton.setAttribute('aria-pressed',String(enabled));
+    drawButton.title = enabled ? 'Stop drawing' : 'Draw on activity';
 }
-$('annotate').onclick = () => setDrawing(!overlay.hasAttribute('data-drawing'));
+drawButton.onclick = () => setDrawing(!overlay.hasAttribute('data-drawing'));
 function setSurface(view) {
+    if (view !== 'board') activityView = view;
     if (view !== visibleView) {
         visibleView = view;
         scrollOffset = 0;
@@ -270,12 +282,10 @@ function showView(view) {
     const boardVisible = view === 'board';
     $('board').hidden = !boardVisible;
     activityArea.hidden = boardVisible;
-    $('annotate').hidden = boardVisible;
+    drawButton.hidden = boardVisible;
     const route = view.split('~')[0];
     viewButtons.forEach(button => {
-        const name = button.dataset.view;
-        const active = name === route || (name === 'games' && /^(?:play-|arcade|gamelab|platformer)/.test(route)) ||
-            (name === 'practice' && ['quiz','worksheet'].includes(route)) || (name === 'learn' && route === 'triangle-lab');
+        const active = (button.dataset.view === 'board') === boardVisible;
         button.setAttribute('aria-pressed',String(active));
     });
     if (boardVisible) return;
@@ -296,7 +306,8 @@ function navigate(view) {
 }
 viewButtons.forEach(button => {
     button.onclick = () => {
-        const view = button.dataset.view;
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        const view = button.dataset.view === 'board' ? 'board' : activityView;
         if (!room.host) $('follow').checked = false;
         showView(view);
         if (room.host) navigate(view);
@@ -412,9 +423,9 @@ $('enable-audio').onclick = async () => {
         $('enable-audio').hidden = true;
     } catch { mediaStatus('Audio could not start. Check browser permissions.'); }
 };
-$('mic').onclick = async () => {
+micButton.onclick = async () => {
     const session = room;
-    $('mic').disabled = true;
+    micButton.disabled = true;
     try {
         if (mic) { mic.stop(); mic = null; }
         else {
@@ -426,18 +437,19 @@ $('mic').onclick = async () => {
             track.onended = () => {
                 if (mic !== track) return;
                 mic = null;
-                $('mic').textContent = 'Turn mic on';
+                updateMicButton();
+                mediaStatus('Mic muted');
                 void request('voice',{voice:false}).catch(() => {});
                 void updateTracks().catch(() => {});
             };
         }
-        $('mic').textContent = mic ? 'Mute mic' : 'Turn mic on';
+        updateMicButton();
         await updateTracks();
         await request('voice',{voice:Boolean(mic)},session);
         mediaStatus(mic ? 'Mic on' : 'Mic muted');
     } catch (err) {
         mediaStatus(err.name === 'NotAllowedError' ? 'Microphone access was declined.' : err.message);
-    } finally { $('mic').disabled = false; }
+    } finally { micButton.disabled = false; }
 };
 window.addEventListener('pagehide', () => {
     mic?.stop();

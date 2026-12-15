@@ -155,8 +155,11 @@ function validateRoomEvent(data) {
             point.every(value => typeof value === 'number' && value >= 0 && value <= 1))) {
         const surface = payload.surface ?? 'board';
         const offset = payload.offset ?? 0;
-        if (view(surface) && Number.isSafeInteger(offset) && offset >= 0 && offset <= 12000)
-            return { color: payload.color, points: payload.points, surface, offset };
+        const {height} = payload;
+        if (view(surface) && Number.isSafeInteger(offset) && offset >= 0 && offset <= 12000 &&
+            (height === undefined || (Number.isFinite(height) && height > 0 && height <= 10000))) {
+            return { color: payload.color, points: payload.points, surface, offset, height };
+        }
     }
     if (kind === 'signal' && payload && ['offer','answer'].includes(payload.type) &&
         typeof payload.sdp === 'string' && payload.sdp.length <= 18000 && roomMemberId.test(data.target)) {
@@ -334,3 +337,4 @@ export default {
         }
     },
 };
+

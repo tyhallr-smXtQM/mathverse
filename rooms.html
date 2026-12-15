@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MathVerse Group Rooms</title>
-  <link rel="stylesheet" href="/rooms.css?v=room-ribbon">
-  <script type="module" src="/rooms.js?v=campaign-layout"></script>
+  <link rel="stylesheet" href="/rooms.css?v=chat-panel">
+  <script type="module" src="/rooms.js?v=chat-panel"></script>
 </head>
 <body>
   <header class="site-header">
@@ -80,7 +80,11 @@
           </div>
           <div id="local-audio" hidden></div>
         </div>
-        <aside id="chat" hidden aria-label="Room chat">
+        <aside id="chat" hidden aria-labelledby="chat-title">
+          <header class="chat-header">
+            <h2 id="chat-title">Room chat</h2>
+            <button id="chat-close" type="button" aria-label="Close chat">×</button>
+          </header>
           <div id="messages" role="log" aria-live="polite"></div>
           <form id="message-form">
             <button id="attach" type="button" class="icon-button" aria-label="Share a file or screenshot" title="Share a file or screenshot">

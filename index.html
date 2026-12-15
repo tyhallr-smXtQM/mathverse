@@ -166,6 +166,7 @@ body.playing main{max-width:none;height:100%;display:block;padding:0}
   #learn-panel.catalog-view:not(:has(.curriculum-results:not([hidden]))):not(:has(#lessons:not([hidden]))) #guided-learn {
     height:100%; display:flex; flex-direction:column;
   }
+  body:not(.playing) > main { margin-block:0; }
   #learn-panel.catalog-view > h2 { display:none; }
   .catalog-view #guided-learn .curriculum-filters { padding-bottom:4px; }
   .catalog-view #guided-learn .lesson-title { font-size:1rem; margin:6px 0 4px; }
@@ -178,7 +179,7 @@ body.playing main{max-width:none;height:100%;display:block;padding:0}
     border-bottom:1px solid var(--line); font-size:clamp(.85rem,3.5vw,1rem);
   }
   .catalog-viewport .lesson-catalog button:hover { background:#f1ecf8; }
-  .catalog-pager { height:44px; margin:0; gap:4px; align-items:center; justify-content:space-between; flex-wrap:nowrap; }
+  #guided-learn .catalog-pager { height:44px; margin:0; gap:4px; align-items:center; justify-content:space-between; flex-wrap:nowrap; }
   #guided-learn .catalog-pager button,#guided-learn .catalog-tools button { font-size:.78rem; padding:4px 8px; }
   #guided-learn .catalog-pager span { font-size:.78rem; white-space:nowrap; }
   #guided-learn .catalog-tools { margin:2px 0 0; gap:5px; }

@@ -24,10 +24,9 @@ button:disabled{opacity:.6;cursor:default}
 .body{display:flex;gap:8px;height:clamp(280px,calc(100dvh - 255px),750px);min-width:0;position:relative}
 .workspace{flex:1;min-width:0;min-height:0}
 #board{height:100%;display:flex;flex-direction:column;gap:6px}
-canvas,#activity,#remote-screen{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:white}
+canvas,#activity{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:white}
 canvas{touch-action:none;object-fit:fill;flex:1;min-height:0}
-#activity,#remote-screen{height:100%}
-#remote-screen{object-fit:contain;background:#151023}
+
 #chat{width:min(34%,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px}
 #messages{flex:1;min-height:0;overflow:auto;overflow-wrap:anywhere}
 #messages p{margin:5px 0}
@@ -39,3 +38,12 @@ canvas{touch-action:none;object-fit:fill;flex:1;min-height:0}
 #room-status,#entry-status,#media-status{font-size:.85rem;margin:4px 0;color:#55486b}
 #room-status:empty,#entry-status:empty{display:none}
 @media(max-width:660px){main{padding:6px}section{padding:8px}.room-tabs button{min-height:38px;padding:6px}.body{height:clamp(255px,calc(100dvh - 325px),650px)}#chat{position:absolute;inset:0 0 0 auto;width:min(100%,340px);box-shadow:0 3px 20px #23193725}}
+
+.workspace{display:flex;flex-direction:column;gap:6px}
+.drawing-toolbar{flex:none}
+#board,#activity-area{flex:1;min-height:0}
+#activity-area{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#efecf6}
+#activity-surface{position:absolute;left:50%;top:50%;width:390px;height:510px;transform:translate(-50%,-50%) scale(var(--activity-scale,1));transform-origin:center}
+#activity,#annotation{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
+#annotation{background:transparent;pointer-events:none}
+#annotation[data-drawing]{pointer-events:auto;cursor:crosshair}

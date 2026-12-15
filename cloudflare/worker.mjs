@@ -135,14 +135,19 @@ async function setupRooms(db) {
 function validateRoomEvent(data) {
     const { kind, payload } = data;
     if (kind === 'chat' && typeof payload === 'string' && payload.trim() && payload.length <= 400) return payload.trim();
-    if (kind === 'clear') return null;
-    if (kind === 'view' && typeof payload === 'string' &&
-        /^(?:board|learn(?:~[0-9]+-[0-9]+)?|practice(?:~[a-z0-9:-]{1,48})?|worksheet|quiz|games|arcade|gamelab|platformer|triangle-lab|play-[0-7])$/.test(payload)) return payload;
+    const view = value => typeof value === 'string' && /^(?:board|learn(?:~\d+-\d+(?::\d{1,2}:\d{1,2})?)?|practice(?:~[a-z0-9:-]{1,48})?|worksheet|quiz|games|arcade|gamelab|platformer|triangle-lab|play-[0-7](?:~[0-5])?)$/.test(value);
+    if (kind === 'clear' && (payload === null || view(payload))) return payload;
+    if (kind === 'view' && view(payload)) return payload;
+    if (kind === 'scroll' && payload && view(payload.view) &&
+        Number.isSafeInteger(payload.offset) && payload.offset >= 0 && payload.offset <= 12000) return {view:payload.view,offset:payload.offset};
     if (kind === 'stroke' && payload && ['#6037a6','#18668d','#b12f54','#241c36'].includes(payload.color)
         && Array.isArray(payload.points) && payload.points.length >= 1 && payload.points.length <= 400 &&
         payload.points.every(point => Array.isArray(point) && point.length === 2 &&
             point.every(value => typeof value === 'number' && value >= 0 && value <= 1))) {
-        return { color: payload.color, points: payload.points };
+        const surface = payload.surface ?? 'board';
+        const offset = payload.offset ?? 0;
+        if (view(surface) && Number.isSafeInteger(offset) && offset >= 0 && offset <= 12000)
+            return { color: payload.color, points: payload.points, surface, offset };
     }
     if (kind === 'signal' && payload && ['offer','answer'].includes(payload.type) &&
         typeof payload.sdp === 'string' && payload.sdp.length <= 18000 && roomMemberId.test(data.target)) {
@@ -233,7 +238,7 @@ async function rooms(request, db) {
     if (data.action === 'event') {
         if (member.seen <= timestamp - presenceWindow) return error('Reconnect before sending an update.', 409);
         const payload = validateRoomEvent(data);
-        if (['clear','view'].includes(data.kind) && member.host !== id) return error('Only the host can do that.', 403);
+        if (['clear','view','scroll'].includes(data.kind) && member.host !== id) return error('Only the host can do that.', 403);
         const target = data.kind === 'signal' ? data.target : null;
         if (target && !await sql('SELECT id FROM math_room_members WHERE room = ? AND id = ? AND seen > ?',
             code, target, timestamp - presenceWindow).first()) return error('That person has left voice.', 409);

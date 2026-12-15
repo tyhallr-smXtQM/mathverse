@@ -105,6 +105,7 @@ function leave(message = '') {
 }
 async function enter(action) {
     if (!$('nickname').reportValidity()) return;
+    if ($('entry').contains(document.activeElement)) document.activeElement.blur();
     const controls = [$('create'), $('join-form').querySelector('[type=submit]')];
     controls.forEach(button => { button.disabled = true; });
     $('entry-status').textContent = 'Connecting…';
@@ -133,7 +134,9 @@ async function enter(action) {
         $('entry-title').hidden = true;
         $('entry').hidden = true;
         $('room').hidden = false;
+        board.setAttribute('data-drawing','');
         showView('board');
+        document.querySelector('[data-view=board]').focus({preventScroll:true});
         await sync(room);
     } catch (err) {
         $('entry-status').textContent = err.message;
@@ -397,7 +400,7 @@ for (const canvas of [board,overlay]) {
     canvas.oncontextmenu = event => event.preventDefault();
     canvas.onselectstart = event => event.preventDefault();
     canvas.onpointerdown = event => {
-        if (!room || pointer != null || event.button !== 0) return;
+        if (!room || !canvas.hasAttribute('data-drawing') || pointer != null || event.button !== 0) return;
         event.preventDefault();
         window.getSelection()?.removeAllRanges();
         pointer = event.pointerId;
@@ -422,18 +425,27 @@ for (const canvas of [board,overlay]) {
         if (stroke && room) sendDrawing('stroke',stroke);
     };
 }
-function setDrawing(enabled) {
-    overlay.toggleAttribute('data-drawing',enabled);
-    drawButton.setAttribute('aria-pressed',String(enabled));
-    drawButton.title = enabled ? 'Stop drawing' : 'Draw on activity';
+function drawingCanvas() {
+    return visibleView === 'board' ? board : overlay;
 }
-drawButton.onclick = () => setDrawing(!overlay.hasAttribute('data-drawing'));
+function updateDrawButton() {
+    const enabled = drawingCanvas().hasAttribute('data-drawing');
+    const label = visibleView === 'board' ? 'Draw on whiteboard' : 'Draw on activity';
+    drawButton.setAttribute('aria-label',label);
+    drawButton.setAttribute('aria-pressed',String(enabled));
+    drawButton.title = enabled ? 'Stop drawing' : label;
+}
+drawButton.onclick = () => {
+    const canvas = drawingCanvas();
+    canvas.toggleAttribute('data-drawing');
+    updateDrawButton();
+};
 function setSurface(view) {
     if (view !== 'board') activityView = view;
     if (view !== visibleView) {
         visibleView = view;
         scrollOffset = 0;
-        setDrawing(false);
+        overlay.removeAttribute('data-drawing');
         scheduleDraw();
     }
 }
@@ -444,7 +456,7 @@ function showView(view) {
     const boardVisible = view === 'board';
     $('board').hidden = !boardVisible;
     activityArea.hidden = boardVisible;
-    drawButton.hidden = boardVisible;
+    updateDrawButton();
     const route = view.split('~')[0];
     viewButtons.forEach(button => {
         const active = (button.dataset.view === 'board') === boardVisible;

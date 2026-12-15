@@ -56,11 +56,20 @@ canvas{touch-action:none;object-fit:fill;flex:1;min-height:0}
 }
 #media-status[data-quiet]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-#chat{width:min(34%,340px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px}
+#chat {
+  position:absolute; right:8px; bottom:8px; z-index:1;
+  width:min(100% - 16px, 360px); height:min(100% - 16px, 440px);
+  display:flex; flex-direction:column; gap:6px; padding:8px;
+  border:1px solid var(--line); border-radius:12px; background:#fff;
+  box-shadow:0 4px 20px #23193725;
+}
+.chat-header { display:flex; justify-content:space-between; align-items:center; padding-left:4px; }
+.chat-header h2 { font-size:1rem; margin:0; }
+#chat-close { min-width:44px; min-height:44px; padding:0; font-size:1.35rem; background:transparent; border-color:transparent; }
 #messages{flex:1;min-height:0;overflow:auto;overflow-wrap:anywhere}
 #messages p{margin:5px 0}
 #message-form{display:flex;gap:4px}
-#message{width:100%;min-width:0}
+#message{width:100%;min-width:0;font-size:16px}
 #attach{flex:none;min-height:44px}
 #attachment-status{margin:5px 0 0;font-size:.85rem}
 #attachment-status:empty{display:none}
@@ -78,7 +87,7 @@ canvas{touch-action:none;object-fit:fill;flex:1;min-height:0}
 #people button{min-height:30px;margin-left:5px}
 #room-status,#entry-status,#media-status{font-size:.85rem;margin:4px 0;color:#55486b}
 #room-status:empty,#entry-status:empty,#media-status:empty{display:none}
-@media(max-width:660px){main{padding:6px}section{padding:8px}#chat{position:absolute;inset:0 0 0 auto;width:min(100%,340px);box-shadow:0 3px 20px #23193725}}
+@media(max-width:660px){main{padding:6px}section{padding:8px}#chat{height:min(100% - 16px, 40dvh);min-height:min(100% - 16px, 178px)}}
 
 .workspace{display:flex;flex-direction:column;gap:6px}
 #board,#activity-area{flex:1;min-height:0}

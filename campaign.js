@@ -522,13 +522,14 @@ const homeIntro = element('div','');
 homeIntro.append(element('h2','MathVerse'),element('p','Geometry and probability'));
 const destinations = element('div','','home-destinations');
 for (const [label, description, target] of [
+  ['Join group','Work through math with classmates or a teacher.','/rooms.html'],
   ['Learn','Worked examples, checkpoints, and lesson quizzes.','learn'],
   ['Practice','A specific lesson or a mixed review.','practice'],
   ['Games','Explore worlds and play math missions.','games'],
   ['Progress','Review practice results and mastery.','progress']
 ]) {
   const link = element('a','','home-destination');
-  link.href = '#' + target;
+  link.href = target.startsWith('/') ? target : '#' + target;
   const arrow = element('span','→');
   arrow.setAttribute('aria-hidden','true');
   link.append(element('strong',label),arrow,element('small',description));

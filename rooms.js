@@ -49,7 +49,20 @@ function sendDrawing(kind, payload) {
     }).catch(err => { if (room === session) status(err.message); });
 }
 function status(text) { $('room-status').textContent = text; }
-function mediaStatus(text) { $('media-status').textContent = text; }
+function mediaStatus(text, quiet = false) {
+    $('media-status').toggleAttribute('data-quiet',quiet);
+    $('media-status').textContent = text;
+}
+const roomMenu = $('participants');
+document.addEventListener('pointerdown', event => {
+    if (roomMenu.open && !roomMenu.contains(event.target)) roomMenu.open = false;
+});
+roomMenu.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && roomMenu.open) {
+        roomMenu.open = false;
+        $('people-count').focus();
+    }
+});
 function updateMicButton() {
     micButton.setAttribute('aria-pressed',String(Boolean(mic)));
     micButton.title = mic ? 'Mute mic' : 'Turn mic on';
@@ -73,6 +86,9 @@ function leave(message = '') {
     frameReady = false;
     $('activity').removeAttribute('src');
     $('room').hidden = true;
+    roomMenu.open = false;
+    roomMenu.hidden = true;
+    $('entry-title').hidden = false;
     $('entry').hidden = false;
     $('entry-status').textContent = message;
     $('follow').checked = true;
@@ -105,7 +121,9 @@ async function enter(action) {
         if (room.host) $('clear').setAttribute('aria-expanded','false');
         else $('clear').removeAttribute('aria-expanded');
         $('follow-option').hidden = room.host;
-        $('participants').open = false;
+        roomMenu.open = false;
+        roomMenu.hidden = false;
+        $('entry-title').hidden = true;
         $('entry').hidden = true;
         $('room').hidden = false;
         showView('board');
@@ -248,7 +266,8 @@ async function openAttachment(event, button) {
 }
 
 function renderPeople(list, host) {
-    $('people-count').textContent = 'People (' + list.length + ')';
+    $('people-count').textContent = 'Room · ' + list.length;
+    $('people-count').setAttribute('aria-label','Room menu, ' + list.length + (list.length === 1 ? ' person' : ' people'));
     const items = list.map(person => {
         const item = document.createElement('li');
         item.textContent = person.name + (person.id === host ? ' · Host' : '') +
@@ -365,8 +384,12 @@ function point(event, canvas) {
     return [clamp((event.clientX-rect.left)/rect.width),clamp((event.clientY-rect.top)/rect.height)];
 }
 for (const canvas of [board,overlay]) {
+    canvas.oncontextmenu = event => event.preventDefault();
+    canvas.onselectstart = event => event.preventDefault();
     canvas.onpointerdown = event => {
         if (!room || pointer != null || event.button !== 0) return;
+        event.preventDefault();
+        window.getSelection()?.removeAllRanges();
         pointer = event.pointerId;
         canvas.setPointerCapture(pointer);
         activeStroke = {surface:visibleView, offset:canvas === board ? 0 : scrollOffset, color:pen.value, points:[point(event,canvas)]};
@@ -566,7 +589,7 @@ micButton.onclick = async () => {
                 if (mic !== track) return;
                 mic = null;
                 updateMicButton();
-                mediaStatus('Mic muted');
+                mediaStatus('Mic muted',true);
                 void request('voice',{voice:false}).catch(() => {});
                 void updateTracks().catch(() => {});
             };
@@ -574,7 +597,7 @@ micButton.onclick = async () => {
         updateMicButton();
         await updateTracks();
         await request('voice',{voice:Boolean(mic)},session);
-        mediaStatus(mic ? 'Mic on' : 'Mic muted');
+        mediaStatus(mic ? 'Mic on' : 'Mic muted',true);
     } catch (err) {
         mediaStatus(err.name === 'NotAllowedError' ? 'Microphone access was declined.' : err.message);
     } finally { micButton.disabled = false; }

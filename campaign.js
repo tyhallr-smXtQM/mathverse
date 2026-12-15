@@ -1,4 +1,4 @@
-import { drawMidpointScene } from './midpoint-scene.js';
+import { drawMidpointScene } from './midpoint-scene.js?v=room-layout';
 const campaign = document.querySelector('#campaign');
 const picker = campaign.querySelector('select');
 const prompt = campaign.querySelector('[data-prompt]');
@@ -297,7 +297,7 @@ function marker(point, radius, color, outline = false) {
 
 const coordinates = ([x,y]) => [190 + x * 22, 214 - y * 22];
 function draw(mission, amount = 0) {
-  if (current === 0) { midpointProgress = amount; drawMidpointScene(context, scene.width, scene.height, {...currentFlight(), sector: flight, destination, progress: amount, correct, time: reducedMotion.matches ? 0 : performance.now()/1000}); return; }
+  if (current === 0) { midpointProgress = amount; drawMidpointScene(context, scene.width, scene.height, {...currentFlight(), sector: flight, coordinateGrid: sharedGame, destination, progress: amount, correct, time: reducedMotion.matches ? 0 : performance.now()/1000}); return; }
   context.save();
   const scale = scene.height / 300;
   context.fillStyle = ['#17122c','#102332','#291633'][step];
@@ -373,7 +373,9 @@ function show() {
   const [a,b] = currentFlight().points;
   const [stage, objective] = route[flight];
   const finished = missionCleared(current);
-  prompt.textContent = current === 0
+  prompt.textContent = current === 0 && sharedGame
+    ? `Find the midpoint of A(${a.join(', ')}) and B(${b.join(', ')}).`
+    : current === 0
     ? `${stage}: ${objective} Fly from beacon A(${a.join(', ')}) to the portal halfway to B(${b.join(', ')}). Enter exact x and y coordinates. Fractions and decimals are accepted.`
     : mission.question;
   updateGameProgress();
@@ -391,7 +393,7 @@ function show() {
     field.value = '';
     field.previousElementSibling.textContent = text || '';
   });
-  runButton.textContent = 'Submit';
+  runButton.textContent = sharedGame ? 'Submit answer' : 'Submit';
   runButton.title = `Run ${mission.command}`;
   runButton.disabled = finished;
   fields.forEach(field => { field.disabled = finished; });
@@ -718,6 +720,7 @@ function showScreen() {
   const game = /^play-([0-7])(?:~([0-5]))?$/.exec(target);
   activeGame = Boolean(game);
   document.body.classList.toggle('playing',activeGame);
+  document.body.classList.toggle('group-campaign',sharedGame && activeGame);
   panels.forEach(panel => { panel.hidden = true; });
   if (game) {
     const index = Number(game[1]);

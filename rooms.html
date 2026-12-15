@@ -24,7 +24,7 @@
         <div class="actions"><button id="copy">Copy invite link</button><code id="code"></code><button id="leave">Leave</button><button id="end" hidden>End for everyone</button></div>
       </div>
       <div class="room-controls">
-        <div class="actions"><button id="mic">Turn mic on</button><button id="enable-audio" hidden>Enable audio</button><button id="share" hidden>Share screen</button>
+        <div class="actions"><button id="mic">Turn mic on</button><button id="enable-audio" hidden>Enable audio</button>
           <label id="follow-option"><input type="checkbox" id="follow" checked> Follow host</label><span id="media-status" role="status"></span></div>
         <details id="participants"><summary id="people-count">People</summary><ul id="people"></ul></details>
       </div>
@@ -33,20 +33,24 @@
         <button data-view="learn" aria-pressed="false">Learn</button>
         <button data-view="practice" aria-pressed="false">Practice</button>
         <button data-view="games" aria-pressed="false">Games</button>
-        <button data-view="screen" aria-pressed="false" hidden>Host screen</button>
         <button id="chat-toggle" aria-expanded="false" aria-controls="chat">Chat</button>
       </nav>
       <div class="body">
         <div class="workspace">
-          <div id="board">
-            <div class="actions">
+          <div class="drawing-toolbar actions">
+              <button id="annotate" aria-pressed="false" hidden>Draw on activity</button>
               <label>Pen color <select id="pen"><option value="#6037a6">Purple</option><option value="#18668d">Blue</option><option value="#b12f54">Rose</option><option value="#241c36">Black</option></select></label>
-              <button id="clear" hidden>Clear board</button>
-            </div>
+              <button id="clear" hidden>Clear drawing</button>
+          </div>
+          <div id="board">
             <canvas id="drawing" width="1200" height="800" aria-label="Shared whiteboard. Draw with a mouse, stylus, or touch."></canvas>
           </div>
-          <iframe id="activity" title="MathVerse activity" hidden></iframe>
-          <video id="remote-screen" playsinline autoplay muted hidden></video>
+          <div id="activity-area" hidden>
+            <div id="activity-surface">
+              <iframe id="activity" title="Shared MathVerse activity"></iframe>
+              <canvas id="annotation" width="780" height="1020" aria-label="Shared drawing layer over the activity"></canvas>
+            </div>
+          </div>
           <div id="local-audio" hidden></div>
         </div>
         <aside id="chat" hidden aria-label="Room chat">

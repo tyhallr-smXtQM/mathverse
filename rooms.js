@@ -82,8 +82,7 @@ function leave(message = '') {
     room = null;
     drawingQueue = Promise.resolve();
     $('file-preview').close();
-    $('chat').hidden = true;
-    $('chat-toggle').setAttribute('aria-expanded','false');
+    setChatOpen(false);
     setClearOptions(false);
     $('attachment-status').textContent = '';
     $('attach').disabled = false;
@@ -162,11 +161,20 @@ $('end').onclick = async () => {
     try { await request('end'); leave('Group ended.'); }
     catch (err) { status(err.message); }
 };
-$('chat-toggle').onclick = () => {
-    $('chat').hidden = !$('chat').hidden;
-    $('chat-toggle').setAttribute('aria-expanded', String(!$('chat').hidden));
-    if (!$('chat').hidden) $('message').focus();
-};
+function setChatOpen(open, restoreFocus = false) {
+    $('chat').hidden = !open;
+    $('chat-toggle').setAttribute('aria-expanded',String(open));
+    if (open) $('messages').scrollTop = $('messages').scrollHeight;
+    else if (restoreFocus) $('chat-toggle').focus({preventScroll:true});
+}
+$('chat-toggle').onclick = () => setChatOpen($('chat').hidden);
+$('chat-close').onclick = () => setChatOpen(false,true);
+$('chat').addEventListener('keydown',event => {
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        setChatOpen(false,true);
+    }
+});
 $('message-form').onsubmit = async event => {
     event.preventDefault();
     const input = $('message');

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MathVerse Group Rooms</title>
-  <link rel="stylesheet" href="/rooms.css">
-  <script type="module" src="/rooms.js"></script>
+  <link rel="stylesheet" href="/rooms.css?v=compact-toolbar">
+  <script type="module" src="/rooms.js?v=compact-toolbar"></script>
 </head>
 <body>
   <header><a href="/#home">← MathVerse</a><strong>Group rooms</strong></header>
@@ -21,27 +21,38 @@
     <section id="room" hidden>
       <div class="room-header">
         <h1>Group workspace</h1>
-        <div class="actions"><button id="copy">Copy invite link</button><code id="code"></code><button id="leave">Leave</button><button id="end" hidden>End for everyone</button></div>
+        <div class="actions"><button id="copy" aria-label="Copy invite link">Copy invite</button><code id="code"></code><button id="leave">Leave</button></div>
       </div>
       <div class="room-controls">
-        <div class="actions"><button id="mic">Turn mic on</button><button id="enable-audio" hidden>Enable audio</button>
-          <label id="follow-option"><input type="checkbox" id="follow" checked> Follow host</label><span id="media-status" role="status"></span></div>
-        <details id="participants"><summary id="people-count">People</summary><ul id="people"></ul></details>
+        <label id="follow-option"><input type="checkbox" id="follow" checked> Follow host</label>
+        <details id="participants"><summary id="people-count">People</summary><ul id="people"></ul><button id="end" hidden>End for everyone</button></details>
       </div>
-      <nav class="actions room-tabs" aria-label="Room activities">
-        <button data-view="board" aria-pressed="true">Whiteboard</button>
-        <button data-view="learn" aria-pressed="false">Learn</button>
-        <button data-view="practice" aria-pressed="false">Practice</button>
-        <button data-view="games" aria-pressed="false">Games</button>
-        <button id="chat-toggle" aria-expanded="false" aria-controls="chat">Chat</button>
-      </nav>
+      <div class="room-toolbar">
+        <nav class="actions room-tabs" aria-label="Room activities">
+          <button data-view="board" aria-pressed="true">Whiteboard</button>
+          <button data-view="activity" aria-pressed="false">Activity</button>
+          <button id="chat-toggle" aria-expanded="false" aria-controls="chat">Chat</button>
+        </nav>
+        <div class="actions room-tools" role="group" aria-label="Voice and drawing">
+          <button id="mic" class="icon-button" aria-label="Microphone" aria-pressed="false" title="Turn mic on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5v1a7 7 0 0 0 14 0v-1M12 18.5v3m-3 0h6"/><path class="mic-slash-edge" d="m3 3 18 18"/><path class="mic-slash" d="m3 3 18 18"/></svg>
+          </button>
+          <button id="annotate" class="icon-button" aria-label="Draw on activity" aria-pressed="false" title="Draw on activity" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L21 7l-4-4L4 16Zm10.5-10.5 4 4"/></svg>
+          </button>
+          <label class="pen-control" title="Pen color">
+            <span class="pen-swatch" aria-hidden="true"></span>
+            <select id="pen" aria-label="Pen color"><option value="#6037a6">Purple</option><option value="#18668d">Blue</option><option value="#b12f54">Rose</option><option value="#241c36">Black</option></select>
+          </label>
+          <button id="clear" class="icon-button" aria-label="Clear drawing" title="Clear drawing" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 20-5.5-5.5a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0l6 6a2 2 0 0 1 0 2.8L12.8 20H9Zm-2-11 8 8m-2.2 3H21"/></svg>
+          </button>
+        </div>
+        <button id="enable-audio" hidden>Enable audio</button>
+      </div>
+      <p id="media-status" role="status"></p>
       <div class="body">
         <div class="workspace">
-          <div class="drawing-toolbar actions">
-              <button id="annotate" aria-pressed="false" hidden>Draw on activity</button>
-              <label>Pen color <select id="pen"><option value="#6037a6">Purple</option><option value="#18668d">Blue</option><option value="#b12f54">Rose</option><option value="#241c36">Black</option></select></label>
-              <button id="clear" hidden>Clear drawing</button>
-          </div>
           <div id="board">
             <canvas id="drawing" width="1200" height="800" aria-label="Shared whiteboard. Draw with a mouse, stylus, or touch."></canvas>
           </div>

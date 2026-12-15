@@ -110,6 +110,144 @@ async function progress(request, db, hashedToken) {
     return updated ? json(updated) : error('Cloud changed on another device. Reload before saving.', 409);
 }
 
+// Room access tokens are separate from profile sessions.
+const roomLifetime = 7200;
+const roomCapacity = 6;
+const presenceWindow = 40;
+const roomCode = /^[0-9A-F]{12}$/;
+const roomMemberId = /^[0-9a-f]{24}$/;
+const roomSchema = [
+    'CREATE TABLE IF NOT EXISTS math_rooms (code TEXT PRIMARY KEY, host TEXT NOT NULL, expires INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS math_room_members (id TEXT PRIMARY KEY, room TEXT NOT NULL REFERENCES math_rooms(code) ON DELETE CASCADE, token TEXT NOT NULL, name TEXT NOT NULL, seen INTEGER NOT NULL, voice INTEGER NOT NULL DEFAULT 0)',
+    'CREATE INDEX IF NOT EXISTS math_room_presence ON math_room_members(room, seen)',
+    'CREATE TABLE IF NOT EXISTS math_room_events (id INTEGER PRIMARY KEY AUTOINCREMENT, room TEXT NOT NULL REFERENCES math_rooms(code) ON DELETE CASCADE, author TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, target TEXT, payload TEXT NOT NULL, created INTEGER NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS math_room_history ON math_room_events(room, id)',
+];
+let roomSetup;
+const roomRate = new Map();
+async function setupRooms(db) {
+    roomSetup ??= db.batch(roomSchema.map(sql => db.prepare(sql))).catch(failure => {
+        roomSetup = undefined;
+        throw failure;
+    });
+    await roomSetup;
+}
+function validateRoomEvent(data) {
+    const { kind, payload } = data;
+    if (kind === 'chat' && typeof payload === 'string' && payload.trim() && payload.length <= 400) return payload.trim();
+    if (kind === 'clear') return null;
+    if (kind === 'view' && typeof payload === 'string' &&
+        /^(?:board|learn(?:~[0-9]+-[0-9]+)?|practice(?:~[a-z0-9:-]{1,48})?|worksheet|quiz|games|arcade|gamelab|platformer|triangle-lab|play-[0-7])$/.test(payload)) return payload;
+    if (kind === 'stroke' && payload && ['#6037a6','#18668d','#b12f54','#241c36'].includes(payload.color)
+        && Array.isArray(payload.points) && payload.points.length >= 1 && payload.points.length <= 400 &&
+        payload.points.every(point => Array.isArray(point) && point.length === 2 &&
+            point.every(value => typeof value === 'number' && value >= 0 && value <= 1))) {
+        return { color: payload.color, points: payload.points };
+    }
+    if (kind === 'signal' && payload && ['offer','answer'].includes(payload.type) &&
+        typeof payload.sdp === 'string' && payload.sdp.length <= 18000 && roomMemberId.test(data.target)) {
+        return { type: payload.type, sdp: payload.sdp };
+    }
+    throw error('Invalid room update', 400);
+}
+
+async function rooms(request, db) {
+    if (request.method !== 'POST') return error('Use POST', 405);
+    const origin = request.headers.get('Origin');
+    if (origin !== new URL(request.url).origin) return error('Invalid request origin', 403);
+    const data = await readBody(request);
+    const timestamp = now();
+    await setupRooms(db);
+    const sql = (query, ...args) => db.prepare(query).bind(...args);
+    if (data.action === 'create' || data.action === 'join') {
+        const ip = request.headers.get('CF-Connecting-IP') || 'local';
+        if (roomRate.size > 2000) {
+            for (const [key, entry] of roomRate) if (entry.until < timestamp) roomRate.delete(key);
+            if (roomRate.size > 2000 && !roomRate.has(ip)) return error('Try again shortly.', 429);
+        }
+        const previous = roomRate.get(ip);
+        const entry = previous?.until >= timestamp ? previous : { count: 0, until: timestamp + 60 };
+        roomRate.set(ip, entry);
+        if (++entry.count > 36) return error('Too many room requests. Try again in a minute.', 429);
+        const name = typeof data.name === 'string' ? data.name.trim() : '';
+        if (!name || name.length > 24 || /[\u0000-\u001f\u007f]/.test(name)) return error('Enter a nickname of 1–24 characters.', 400);
+        await sql('DELETE FROM math_rooms WHERE expires <= ?', timestamp).run();
+        const id = randomBytes(12).toString('hex');
+        const token = randomBytes(32).toString('hex');
+        const creating = data.action === 'create';
+        const code = creating ? randomBytes(6).toString('hex').toUpperCase() : String(data.code || '');
+        if (!roomCode.test(code)) return error('Check the 12-character invite code.', 400);
+        if (creating) {
+            await db.batch([
+                sql('INSERT INTO math_rooms(code, host, expires) VALUES (?, ?, ?)', code, id, timestamp + roomLifetime),
+                sql('INSERT INTO math_room_members(id, room, token, name, seen) VALUES (?, ?, ?, ?, ?)', id, code, tokenHash(token), name, timestamp),
+            ]);
+        } else {
+            const joined = await sql(`INSERT INTO math_room_members(id,room,token,name,seen)
+                SELECT ?, code, ?, ?, ? FROM math_rooms WHERE code = ? AND expires > ? AND
+                (SELECT COUNT(*) FROM math_room_members WHERE room = ? AND seen > ?) < ?
+                RETURNING id`, id, tokenHash(token), name, timestamp, code, timestamp, code, timestamp - presenceWindow, roomCapacity).first();
+            if (!joined) return error('Room is full or the invite has expired.', 409);
+        }
+        return json({ code, id, token, host: creating });
+    }
+
+    const { code, id, token } = data;
+    if (!roomCode.test(code) || !roomMemberId.test(id) || typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token)) return error('Join a room first.', 401);
+    const member = await sql(`SELECT m.name, m.seen, r.host FROM math_room_members m JOIN math_rooms r ON m.room = r.code
+         WHERE m.id = ? AND m.room = ? AND m.token = ? AND r.expires > ?`, id, code, tokenHash(token), timestamp).first();
+    if (!member) return error('This room has ended or your invite is no longer active.', 410);
+
+    if (data.action === 'end' || data.action === 'remove') {
+        if (member.host !== id) return error('Only the host can do that.', 403);
+        if (data.action === 'end') await sql('DELETE FROM math_rooms WHERE code = ?', code).run();
+        else if (roomMemberId.test(data.target) && data.target !== id) {
+            await sql('DELETE FROM math_room_members WHERE room = ? AND id = ?', code, data.target).run();
+        }
+        return json({ ok: true });
+    }
+    if (data.action === 'leave') {
+        if (member.host === id) await sql('UPDATE math_room_members SET seen = 0, voice = 0 WHERE room = ? AND id = ?', code, id).run();
+        else await sql('DELETE FROM math_room_members WHERE room = ? AND id = ?', code, id).run();
+        return json({ ok: true });
+    }
+    if (data.action === 'voice' || data.action === 'sync') {
+        if (data.action === 'voice') {
+            await sql('UPDATE math_room_members SET voice = ?, seen = ? WHERE room = ? AND id = ?', data.voice === true ? 1 : 0, timestamp, code, id).run();
+        } else if (member.seen < timestamp - 10) {
+            await sql(`UPDATE math_room_members SET seen = ?, voice = CASE WHEN seen <= ? THEN 0 ELSE voice END
+                WHERE room = ? AND id = ? AND (seen > ? OR
+                (SELECT COUNT(*) FROM math_room_members WHERE room = ? AND seen > ?) < ?)`,
+                timestamp, timestamp - presenceWindow, code, id, timestamp - presenceWindow, code, timestamp - presenceWindow, roomCapacity).run();
+        }
+        if (data.action === 'voice') return json({ ok: true });
+        const after = Number.isSafeInteger(data.after) && data.after > 0 ? data.after : 0;
+        const [active, events] = await db.batch([
+            sql('SELECT id, name, voice FROM math_room_members WHERE room = ? AND seen > ? ORDER BY seen, id', code, timestamp - presenceWindow),
+            sql(`SELECT id, author, name, kind, payload FROM math_room_events WHERE room = ? AND id > ? AND
+            (target IS NULL OR (target = ? AND created >= ?)) ORDER BY id LIMIT 100`, code, after, id, timestamp - 30),
+        ]);
+        if (!active.results.some(person => person.id === id)) return error('The room is full. Try rejoining later.', 410);
+        return json({ host: member.host, people: active.results, events: events.results.map(event => ({ ...event, payload: JSON.parse(event.payload) })) });
+    }
+    if (data.action === 'event') {
+        if (member.seen <= timestamp - presenceWindow) return error('Reconnect before sending an update.', 409);
+        const payload = validateRoomEvent(data);
+        if (['clear','view'].includes(data.kind) && member.host !== id) return error('Only the host can do that.', 403);
+        const target = data.kind === 'signal' ? data.target : null;
+        if (target && !await sql('SELECT id FROM math_room_members WHERE room = ? AND id = ? AND seen > ?',
+            code, target, timestamp - presenceWindow).first()) return error('That person has left voice.', 409);
+        const result = await sql(`INSERT INTO math_room_events(room,author,name,kind,target,payload,created)
+            SELECT ?, ?, ?, ?, ?, ?, ? WHERE
+            (SELECT COUNT(*) FROM math_room_events WHERE room = ?) < 4000 AND
+            (SELECT COUNT(*) FROM math_room_events WHERE room = ? AND author = ? AND created >= ?) < 35
+            RETURNING id`, code, id, member.name, data.kind, target, JSON.stringify(payload), timestamp,
+            code, code, id, timestamp - 5).first();
+        return result ? json(result) : error('Room update limit reached. Wait a moment or start a new room.', 429);
+    }
+    return error('Unknown room action', 400);
+}
+
 export default {
     async fetch(request, env) {
         const path = new URL(request.url).pathname;
@@ -117,11 +255,14 @@ export default {
             const response = await env.ASSETS.fetch(request);
             const decorated = new Response(response.body, response);
             for (const [key, value] of Object.entries(headers)) decorated.headers.set(key, value);
+            const url = new URL(request.url);
+            if (path === '/' && url.searchParams.get('group') === '1') decorated.headers.set('X-Frame-Options','SAMEORIGIN');
             return decorated;
         }
 
         try {
             const db = env.DB;
+            if (path === '/api/rooms') return await rooms(request, db);
             const method = request.method;
             const cookie = request.headers.get('Cookie')?.match(/(?:^|;\s*)mv_session=([^;]*)/);
             if (path === '/api/account' && method === 'POST') return await account(request, db);

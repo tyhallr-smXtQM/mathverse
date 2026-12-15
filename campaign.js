@@ -470,20 +470,26 @@ const element = (tag, text, className) => {
   return item;
 };
 const home = element('section','');
-home.append(element('h2','MathVerse'),element('p','Explore triangle geometry through missions, lessons, and practice.'));
-const heroLinks = element('div','','row');
-for (const [label, target] of [['Start learning','learn'],['Play a game','games']]) {
-  const button = element('button',label);
-  button.onclick = () => { location.hash = target; };
-  heroLinks.append(button);
+home.id = 'student-home';
+const homeIntro = element('div','');
+homeIntro.append(element('h2','MathVerse'),element('p','Geometry and probability'));
+const destinations = element('div','','home-destinations');
+for (const [label, description, target] of [
+  ['Learn','Worked examples, checkpoints, and lesson quizzes.','learn'],
+  ['Practice','A specific lesson or a mixed review.','practice'],
+  ['Games','Explore worlds and play math missions.','games'],
+  ['Progress','Review practice results and mastery.','progress']
+]) {
+  const link = element('a','','home-destination');
+  link.href = '#' + target;
+  const arrow = element('span','→');
+  arrow.setAttribute('aria-hidden','true');
+  link.append(element('strong',label),arrow,element('small',description));
+  destinations.append(link);
 }
-home.append(heroLinks);
 const totals = document.querySelector('header .stats');
-home.append(totals);
 totals.classList.add('home-stats');
-const worldPicker = byId('worlds');
-const worldHeading = worldPicker.previousElementSibling;
-byId('mission').prepend(worldHeading,worldPicker);
+home.append(homeIntro,destinations,totals);
 
 const getSection = selector => document.querySelector(selector).closest('section');
 const lobby = element('section','');
@@ -503,7 +509,12 @@ const count = element('span','');
 count.setAttribute('aria-live','polite');
 const next = element('button','Next →');
 pager.append(prev,count,next);
-lobby.append(worldHeader,cover,pager);
+const worldSelect = element('select','');
+worldSelect.id = 'world-select';
+worldSelect.setAttribute('aria-label','Game world');
+worldList.forEach((world,i) => worldSelect.add(new Option(world.title,i)));
+worldSelect.onchange = () => { page = Number(worldSelect.value); paintLobby(); };
+lobby.append(worldHeader,worldSelect,cover,pager);
 main.append(home,lobby);
 const submenu = element('nav','');
 submenu.id = 'screen-menu';
@@ -520,18 +531,19 @@ const sections = {
   games: [['Campaign','games',lobby],['Arcade','arcade',byId('games')],['Coding Lab','gamelab',byId('gamelab')]],
   learn: [['Guided lessons','learn',getSection('#lessons')],['Triangle lab','triangle-lab',getSection('#hinge')]],
   practice: [['Practice','practice',byId('mission')],['Worksheets','worksheet',byId('worksheet')]],
-  progress: [['Campaign','progress',appProgress],['Practice report','practice-report',byId('progress')],['Cloud profile','cloud',byId('cloud')]],
+  progress: [['Practice report','progress',byId('progress')],['Campaign','campaign-progress',appProgress],['Cloud profile','cloud',byId('cloud')]],
 };
 sections.games.splice(1,0,['Platformer','platformer',getSection('a[href="/play"]')]);
 const groupLinks = Object.entries(sections).flatMap(([group, entries]) => entries.map(entry => ({group, entry})));
 const panels = [...new Set([...main.querySelectorAll(':scope > section'), home, lobby, appProgress, campaign])];
 const quiz = byId('quiz');
-const quizReturn = element('button','← Practice setup','secondary');
+const quizReturn = element('button','← Practice setup','secondary quiz-back');
 quizReturn.onclick = () => { location.hash = 'practice'; };
 quiz.prepend(quizReturn);
 let page = 0;
 function paintLobby() {
   const world = worldList[page];
+  worldSelect.value = String(page);
   paintCover(artwork,world,page);
   const logo = element('span',world.logo,'world-logo');
   logo.setAttribute('aria-hidden','true');
@@ -577,7 +589,7 @@ function showScreen() {
     return;
   }
   cancelAnimationFrame(frame);
-  const alias = {campaign:'games',mission:'practice'};
+  const alias = {campaign:'games',mission:'practice','practice-report':'progress'};
   const matched = groupLinks.find(({entry}) => entry[1] === (alias[target] ?? target)) ?? groupLinks[0];
   const group = target === 'quiz' ? 'practice' : matched.group;
   const panel = target === 'quiz' && byId('question').textContent ? quiz : matched.entry[2];
@@ -589,10 +601,11 @@ function showScreen() {
   submenu.replaceChildren(...sections[group].map(([label, id, section]) => {
     const link = element('a',label);
     link.href = `#${id}`;
-    if (section === panel) link.setAttribute('aria-current','page');
+    if (section === panel || (target === 'quiz' && id === 'practice' && panel === quiz)) link.setAttribute('aria-current','page');
     return link;
   }));
   if (panel === lobby) paintLobby();
+  if (panel === quiz) { panel.scrollTop = 0; byId('question').focus({preventScroll:true}); }
   if (panel === appProgress) progressList.replaceChildren(...missions.map((m,i) =>
     element('li',`${m.title.split(' · ')[1]} · ${checkedCount(i,'cleared')}/${questionCount(i)} cleared · ${checkedCount(i,'mastered')} mastered`)));
 }

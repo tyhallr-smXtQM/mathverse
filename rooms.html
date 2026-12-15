@@ -3,11 +3,29 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MathVerse Group Rooms</title>
-  <link rel="stylesheet" href="/rooms.css?v=collaboration">
-  <script type="module" src="/rooms.js?v=collaboration"></script>
+  <link rel="stylesheet" href="/rooms.css?v=room-header">
+  <script type="module" src="/rooms.js?v=room-header"></script>
 </head>
 <body>
-  <header><a href="/#home">← MathVerse</a><strong>Group rooms</strong></header>
+  <header class="site-header">
+    <a href="/#home">← MathVerse</a>
+    <strong id="entry-title">Group rooms</strong>
+    <details id="participants" hidden>
+      <summary id="people-count">Room</summary>
+      <div class="room-menu">
+        <div class="invite-actions">
+          <code id="code" aria-label="Room code"></code>
+          <button id="copy" type="button">Copy invite link</button>
+        </div>
+        <label id="follow-option"><input type="checkbox" id="follow" checked> Follow host</label>
+        <ul id="people" aria-label="People in this room"></ul>
+        <div class="actions">
+          <button id="leave" type="button">Leave</button>
+          <button id="end" type="button" hidden>End for everyone</button>
+        </div>
+      </div>
+    </details>
+  </header>
   <main>
     <section id="entry">
       <h1>Do math together</h1>
@@ -18,15 +36,7 @@
       </form>
       <p id="entry-status" role="status"></p>
     </section>
-    <section id="room" hidden>
-      <div class="room-header">
-        <h1>Group workspace</h1>
-        <div class="actions"><button id="copy" aria-label="Copy invite link">Copy invite</button><code id="code"></code><button id="leave">Leave</button></div>
-      </div>
-      <div class="room-controls">
-        <label id="follow-option"><input type="checkbox" id="follow" checked> Follow host</label>
-        <details id="participants"><summary id="people-count">People</summary><ul id="people"></ul><button id="end" hidden>End for everyone</button></details>
-      </div>
+    <section id="room" hidden aria-label="Group workspace">
       <div class="room-toolbar">
         <nav class="actions room-tabs" aria-label="Room activities">
           <button data-view="board" aria-pressed="true">Whiteboard</button>

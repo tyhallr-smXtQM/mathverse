@@ -144,6 +144,19 @@ function validateRoomEvent(data) {
     const { kind, payload } = data;
     if (kind === 'chat' && typeof payload === 'string' && payload.trim() && payload.length <= 400) return payload.trim();
     const view = value => typeof value === 'string' && /^(?:board|learn(?:~\d+-\d+(?::\d{1,2}:\d{1,2})?)?|practice(?:~[a-z0-9:-]{1,48})?|worksheet|quiz|games|arcade|gamelab|platformer|triangle-lab|play-[0-7](?:~[0-5])?)$/.test(value);
+    if (kind === 'game' && payload) {
+        const {mission, position, action, field, value, values, edit} = payload;
+        const text = value => typeof value === 'string' && value.length <= 40;
+        if (Number.isInteger(mission) && mission >= 0 && mission <= 7 &&
+            Number.isInteger(position) && position >= 0 && position < (mission === 0 ? 6 : 3)) {
+            if (action === 'input' && (field === 0 || field === 1) && text(value) && Number.isSafeInteger(edit))
+                return {mission, position, action, field, value, edit};
+            if (action === 'submit' && Array.isArray(values) &&
+                values.length === ([3,4,5].includes(mission) ? 1 : 2) && values.every(text))
+                return {mission, position, action, values};
+            if (action === 'next' || action === 'hint') return {mission, position, action};
+        }
+    }
     if (kind === 'clear' && (payload === null || view(payload))) return payload;
     if (kind === 'clear-own' && view(payload)) return payload;
     if (kind === 'view' && view(payload)) return payload;

@@ -7,9 +7,16 @@ const board = $('drawing');
 const overlay = $('annotation');
 const activityArea = $('activity-area');
 const surface = $('activity-surface');
+const originalActivityHeight = 510;
+let activityHeight = originalActivityHeight;
 new ResizeObserver(() => {
     if (activityArea.clientWidth && activityArea.clientHeight) {
-        const scale = Math.min(activityArea.clientWidth / 390, activityArea.clientHeight / 510, 1.45);
+        const scale = Math.min(activityArea.clientWidth / 390, 1.45);
+        activityHeight = activityArea.clientHeight / scale;
+        surface.style.setProperty('--activity-height', `${activityHeight}px`);
+        const resolution = Math.round(activityHeight * 2);
+        if (overlay.height !== resolution) overlay.height = resolution;
+        scheduleDraw();
         surface.style.setProperty('--activity-scale',String(scale));
     }
 }).observe(activityArea);
@@ -351,7 +358,10 @@ async function sync(session) {
 let paintFrame;
 function renderStroke(paint, canvas, stroke, offset) {
     const points = stroke.points;
-    const yOnCanvas = y => y * canvas.height + ((stroke.offset || 0) - offset) * canvas.height / 510;
+    // Activity marks use lesson-space coordinates so a taller viewport does not stretch ink.
+    const yOnCanvas = canvas === board ? y => y * canvas.height : y =>
+        (y * (stroke.height ?? originalActivityHeight) + (stroke.offset || 0) - offset)
+        * canvas.height / activityHeight;
     paint.strokeStyle = paint.fillStyle = stroke.color;
     paint.lineWidth = 4;
     paint.lineJoin = paint.lineCap = 'round';
@@ -393,6 +403,7 @@ for (const canvas of [board,overlay]) {
         pointer = event.pointerId;
         canvas.setPointerCapture(pointer);
         activeStroke = {surface:visibleView, offset:canvas === board ? 0 : scrollOffset, color:pen.value, points:[point(event,canvas)]};
+        if (canvas === overlay) activeStroke.height = activityHeight;
         scheduleDraw();
     };
     canvas.onpointermove = event => {

@@ -18,7 +18,7 @@ const now = () => Math.floor(Date.now() / 1000);
 const passwordDigest = (password, salt) =>
     hashPassword(password, Buffer.from(salt, 'hex'), 64, { N: 16384, r: 8, p: 1 });
 
-async function readBody(request) {
+async function readBody(request, limit = 262144) {
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
         throw error('JSON required', 415);
     }
@@ -30,7 +30,7 @@ async function readBody(request) {
     try {
         for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
             size += chunk.value.length;
-            if (size > 262144) {
+            if (size > limit) {
                 await reader.cancel();
                 throw error('Request too large', 413);
             }
@@ -116,6 +116,14 @@ const roomCapacity = 6;
 const presenceWindow = 40;
 const roomCode = /^[0-9A-F]{12}$/;
 const roomMemberId = /^[0-9a-f]{24}$/;
+const roomFileLimit = 1400000;
+const roomFileTypes = new Map(Object.entries({
+    png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
+    pdf: 'application/pdf', txt: 'text/plain', csv: 'text/csv',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+}));
 const roomSchema = [
     'CREATE TABLE IF NOT EXISTS math_rooms (code TEXT PRIMARY KEY, host TEXT NOT NULL, expires INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS math_room_members (id TEXT PRIMARY KEY, room TEXT NOT NULL REFERENCES math_rooms(code) ON DELETE CASCADE, token TEXT NOT NULL, name TEXT NOT NULL, seen INTEGER NOT NULL, voice INTEGER NOT NULL DEFAULT 0)',
@@ -137,6 +145,7 @@ function validateRoomEvent(data) {
     if (kind === 'chat' && typeof payload === 'string' && payload.trim() && payload.length <= 400) return payload.trim();
     const view = value => typeof value === 'string' && /^(?:board|learn(?:~\d+-\d+(?::\d{1,2}:\d{1,2})?)?|practice(?:~[a-z0-9:-]{1,48})?|worksheet|quiz|games|arcade|gamelab|platformer|triangle-lab|play-[0-7](?:~[0-5])?)$/.test(value);
     if (kind === 'clear' && (payload === null || view(payload))) return payload;
+    if (kind === 'clear-own' && view(payload)) return payload;
     if (kind === 'view' && view(payload)) return payload;
     if (kind === 'scroll' && payload && view(payload.view) &&
         Number.isSafeInteger(payload.offset) && payload.offset >= 0 && payload.offset <= 12000) return {view:payload.view,offset:payload.offset};
@@ -156,11 +165,26 @@ function validateRoomEvent(data) {
     throw error('Invalid room update', 400);
 }
 
-async function rooms(request, db) {
+function validateAttachment(payload) {
+    const {name, bytes} = payload ?? {};
+    if (typeof name !== 'string' || !name.trim() || name.length > 120 || /[\x00-\x1f\x7f/\\]/.test(name))
+        throw error('Choose a file with a valid filename.', 400);
+    const type = roomFileTypes.get(name.split('.').pop().toLowerCase());
+    if (!type) throw error('Choose an image, PDF, text, CSV, or Office document.', 415);
+    if (typeof bytes !== 'string' || !bytes || bytes.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(bytes))
+        throw error('Invalid file data.', 400);
+    const size = bytes.length * 3 / 4 - (bytes.match(/=+$/)?.[0].length ?? 0);
+    if (size > roomFileLimit) throw error('Files must be 1.4 MB or smaller.', 413);
+    return {name, type, size, bytes};
+}
+
+async function rooms(request, db, attachmentRequest) {
     if (request.method !== 'POST') return error('Use POST', 405);
     const origin = request.headers.get('Origin');
     if (origin !== new URL(request.url).origin) return error('Invalid request origin', 403);
-    const data = await readBody(request);
+    const data = await readBody(request, attachmentRequest ? 1900000 : undefined);
+    if (attachmentRequest !== (data.action === 'upload' || data.action === 'download'))
+        return error('Unknown room action', 400);
     const timestamp = now();
     await setupRooms(db);
     const sql = (query, ...args) => db.prepare(query).bind(...args);
@@ -203,6 +227,27 @@ async function rooms(request, db) {
          WHERE m.id = ? AND m.room = ? AND m.token = ? AND r.expires > ?`, id, code, tokenHash(token), timestamp).first();
     if (!member) return error('This room has ended or your invite is no longer active.', 410);
 
+    if (data.action === 'download') {
+        if (!Number.isSafeInteger(data.fileId) || data.fileId <= 0) return error('File unavailable.', 404);
+        const file = await sql("SELECT payload FROM math_room_events WHERE room = ? AND id = ? AND kind = 'attachment'",
+            code, data.fileId).first();
+        if (!file) return error('File unavailable.', 404);
+        const {type, bytes} = JSON.parse(file.payload);
+        return new Response(Buffer.from(bytes, 'base64'), {headers: {
+            ...headers, 'Cache-Control': 'no-store', 'Content-Type': type, 'Content-Disposition': 'attachment',
+        }});
+    }
+    if (data.action === 'upload') {
+        if (member.seen <= timestamp - presenceWindow) return error('Reconnect before sending a file.', 409);
+        const file = validateAttachment(data.file);
+        const result = await sql(`INSERT INTO math_room_events(room,author,name,kind,payload,created)
+            SELECT ?, ?, ?, 'attachment', ?, ? WHERE
+            (SELECT COUNT(*) FROM math_room_events WHERE room = ?) < 4000 AND
+            (SELECT COUNT(*) FROM math_room_events WHERE room = ? AND kind = 'attachment') < 12
+            RETURNING id`, code, id, member.name, JSON.stringify(file), timestamp, code, code).first();
+        return result ? json(result) : error('This room has reached its file limit.', 429);
+    }
+
     if (data.action === 'end' || data.action === 'remove') {
         if (member.host !== id) return error('Only the host can do that.', 403);
         if (data.action === 'end') await sql('DELETE FROM math_rooms WHERE code = ?', code).run();
@@ -229,7 +274,9 @@ async function rooms(request, db) {
         const after = Number.isSafeInteger(data.after) && data.after > 0 ? data.after : 0;
         const [active, events] = await db.batch([
             sql('SELECT id, name, voice FROM math_room_members WHERE room = ? AND seen > ? ORDER BY seen, id', code, timestamp - presenceWindow),
-            sql(`SELECT id, author, name, kind, payload FROM math_room_events WHERE room = ? AND id > ? AND
+            sql(`SELECT id, author, name, kind,
+            CASE WHEN kind = 'attachment' THEN json_remove(payload, '$.bytes') ELSE payload END AS payload
+            FROM math_room_events WHERE room = ? AND id > ? AND
             (target IS NULL OR (target = ? AND created >= ?)) ORDER BY id LIMIT 100`, code, after, id, timestamp - 30),
         ]);
         if (!active.results.some(person => person.id === id)) return error('The room is full. Try rejoining later.', 410);
@@ -267,7 +314,7 @@ export default {
 
         try {
             const db = env.DB;
-            if (path === '/api/rooms') return await rooms(request, db);
+            if (path === '/api/rooms' || path === '/api/room-file') return await rooms(request, db, path === '/api/room-file');
             const method = request.method;
             const cookie = request.headers.get('Cookie')?.match(/(?:^|;\s*)mv_session=([^;]*)/);
             if (path === '/api/account' && method === 'POST') return await account(request, db);

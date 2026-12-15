@@ -1,3 +1,4 @@
+import { drawMidpointScene } from './midpoint-scene.js';
 const campaign = document.querySelector('#campaign');
 const picker = campaign.querySelector('select');
 const prompt = campaign.querySelector('[data-prompt]');
@@ -5,6 +6,28 @@ const scene = campaign.querySelector('canvas');
 const context = scene.getContext('2d');
 const form = campaign.querySelector('form');
 const fields = [...form.querySelectorAll('input')];
+const signButtons = [...form.querySelectorAll('[data-toggle-sign]')];
+signButtons.forEach((button, index) => {
+  button.addEventListener('click', () => {
+    const field = fields[index];
+    if (field.disabled || correct) return;
+    const value = field.value.trimStart();
+    field.value = /^[-−]/.test(value) ? value.slice(1) : '-' + value.replace(/^\+/, '');
+  });
+});
+const fractionButtons = [...form.querySelectorAll('[data-fraction-slash]')];
+fractionButtons.forEach((button, index) => {
+  const field = fields[index];
+  button.addEventListener('pointerdown', event => {
+    if (document.activeElement === field) event.preventDefault();
+  });
+  button.addEventListener('click', () => {
+    if (field.disabled || correct) return;
+    if (!field.value.includes('/')) field.value = field.value.trimEnd() + '/';
+    field.focus({ preventScroll: true });
+    field.setSelectionRange(field.value.length, field.value.length);
+  });
+});
 const feedback = campaign.querySelector('[role=status]');
 const proof = campaign.querySelector('[data-proof]');
 const tally = campaign.querySelector('[data-tally]');
@@ -38,7 +61,144 @@ try {
   if (stored && typeof stored === 'object' && !Array.isArray(stored)) completed = stored;
 } catch {}
 let current = 0;
+let step = 0;
+let activeGame = false;
+const campaignRecords = completed.missionQuestions ??= {};
 let frame = 0;
+const flights = [
+  [[1,2],[9,6]], [[-9,4],[3,-6]], [[-7,-3],[2,4]],
+  [[-7.5,3.25],[1,-5]], [[-6.25,-1.5],[5.5,4.25]],
+  [[-9.5,2.75],[-3.25,-4.5]],
+];
+const route = [
+  ['Launch corridor', 'Calibrate the flight computer before leaving the hangar.'],
+  ['Power relay', 'Bring the relay online to power the route through the lower sector.'],
+  ['Signal recovery', 'Reconnect the damaged beacons to restore navigation.'],
+  ['Debris field', 'Plot a precise jump through the debris field.'],
+  ['Portal approach', 'Align the last pair of beacons before the final jump.'],
+  ['Exit portal', 'Lock in the escape coordinates and bring your pilot home.'],
+];
+const flightUI = campaign.querySelector('[data-midpoint]');
+const hintButton = flightUI.querySelector('[data-hint]');
+const nextButton = flightUI.querySelector('[data-next]');
+const stats = campaign.querySelector('[data-flight-stats]');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const records = completed.midpointFlights && typeof completed.midpointFlights === 'object'
+  ? completed.midpointFlights : {};
+let flight = flights.findIndex((_,i) => !records[i]?.cleared);
+if (flight < 0) flight = flights.length - 1;
+const gameProgress = campaign.querySelector('#game-progress');
+const gameTitle = campaign.querySelector('#game-title');
+const scalarStages = {
+  3: [
+    ['The braces are 9 and 14 units. Find the shortest whole-number third side that can support the span.', 6, 'The length must exceed 14 − 9, so the minimum integer is 6.'],
+    ['Two braces measure 7.5 and 10.2 units. Find the longest whole-number third side that will fit.', 17, 'The length must be strictly below 7.5 + 10.2 = 17.7.'],
+  ],
+  4: [
+    ['The new pattern opens to 65°. Set the angle from one edge to its bisector.', 32.5, 'Each half measures 65 ÷ 2 = 32.5°.'],
+    ['A decorative seam is 12.5° off the true bisector, toward one edge of a 103° guide. Find the smaller angle between the seam and an edge.', 39, 'The bisector lies at 51.5° from either edge. Subtract the 12.5° offset.'],
+  ],
+  5: [
+    ['The gates have matching brace lengths. Choose the angle that creates the narrower opening: 72°, 96°, or 134°.', 72, 'For matching paired sides, a smaller included angle gives a shorter opposite side.'],
+    ['Three gates have matching brace lengths. Their openings are ranked longest, middle, and shortest. Which angle belongs to the middle gate: 57.5°, 84.25°, or 109.5°?', 84.25, 'The ordering of the included angles is the same as the ordering of the opposite sides.'],
+  ],
+};
+const coordinateConcept = {
+  1: ['centroid', 'Place the counterweight at the centroid. Average all three x-values and all three y-values.'],
+  2: ['circumcenter', 'Center the shield so it reaches all three towers. Use the midpoint of the hypotenuse.'],
+  6: ['orthocenter', 'Find the intersection of the three altitudes. The right-angle vertex lies on two of them.'],
+  7: ['incenter', 'Find the point equally distant from all three edges. In a right triangle, r = (leg₁ + leg₂ − hypotenuse) / 2.'],
+};
+function challenge() {
+  const mission = missions[current];
+  const result = { ...mission, question: instructions[current] };
+  if (current === 0 || step === 0) return result;
+  if (!mission.points) {
+    const [question, value, why] = scalarStages[current][step - 1];
+    return { ...result, question, answer: [value], why };
+  }
+  const transform = point => step === 1
+    ? [point[0] - 4, point[1] - 3]
+    : [1.25 - point[1] * .75, point[0] * .75 - 2.5];
+  const points = mission.points.map(transform);
+  const [concept, why] = coordinateConcept[current];
+  const labels = points.map((p, i) => `${'ABC'[i]}(${p.join(', ')})`).join(', ');
+  return { ...result, points, answer: transform(mission.answer), why,
+    question: `${step === 1 ? 'Reach the second station' : 'Secure the final station'}. Find the ${concept} of triangle ${labels}.` };
+}
+const questionCount = index => index === 0 ? flights.length : 3;
+const missionRecords = index => index === 0 ? records : (campaignRecords[index] ??= {});
+const checkedCount = (index, flag) => Array.from({ length: questionCount(index) },
+  (_, i) => Number(Boolean(missionRecords(index)[i]?.[flag]))).reduce((sum, n) => sum + n, 0);
+const missionCleared = index => checkedCount(index, 'cleared') === questionCount(index);
+const routeCleared = () => flights.every((_, i) => records[i]?.cleared);
+const runButton = form.querySelector('button[type="submit"]');
+let destination = null;
+let midpointProgress = 0;
+let correct = false;
+
+function currentFlight() {
+  const points = flights[flight];
+  const answer = points[0].map((coordinate, i) => (coordinate + points[1][i])/2);
+  return {points, answer};
+}
+
+function record() {
+  return missionRecords(current)[current === 0 ? flight : step] ??= {attempts:0, hits:0, hints:0, cleared:false, mastered:false};
+}
+
+function saveFlight() {
+  completed.midpointFlights = records;
+  try { localStorage.setItem(key, JSON.stringify(completed)); } catch {}
+  updateGameProgress();
+}
+
+function updateGameProgress() {
+  const entries = Object.values(missionRecords(current));
+  const attempts = entries.reduce((total, item) => total + item.attempts, 0);
+  const hits = entries.reduce((total, item) => total + item.hits, 0);
+  const hints = entries.reduce((total, item) => total + item.hints, 0);
+  const mastered = entries.filter(item => item.mastered).length;
+  const total = questionCount(current);
+  const position = current === 0 ? flight : step;
+  gameProgress.max = total;
+  gameProgress.value = checkedCount(current, 'cleared');
+  tally.textContent = `Question ${position + 1} of ${total}`;
+  stats.textContent = `${attempts} attempts · ${attempts ? Math.round(100*hits/attempts)+'% accuracy' : 'No attempts yet'} · ${hints} hints · ${mastered}/${total} mastered`;
+}
+
+const midpointRule = 'M = ((x₁ + x₂) / 2, (y₁ + y₂) / 2)';
+const missionHints = [
+  ['Average the two x-coordinates, then average the two y-coordinates.', midpointRule],
+  ['Average the corresponding coordinates of all three vertices.', 'G = ((x₁ + x₂ + x₃) / 3, (y₁ + y₂ + y₃) / 3)'],
+  ['Find the endpoints of the hypotenuse. Their midpoint is the circumcenter.', midpointRule],
+  ['Find the strict bounds first, then choose the whole-number length the question asks for.', '|a − b| < c < a + b'],
+  ['Start by finding half of the total angle.', 'Half-angle = total angle ÷ 2'],
+  ['The braces match, so compare the included angles to compare the openings.', 'Larger included angle → longer opposite side'],
+  ['Find the right-angle vertex. Both legs are altitudes and meet there.', 'Orthocenter = right-angle vertex'],
+  ['Find the inradius. From the right-angle vertex, move that distance along both coordinate axes toward the interior.', 'r = (leg₁ + leg₂ − hypotenuse) / 2'],
+];
+hintButton.addEventListener('click', () => {
+  record().hints++;
+  saveFlight();
+  let [hint, formula] = missionHints[current];
+  if (current === 4 && step === 2) {
+    hint = 'Find half of the total angle, then subtract the seam’s offset to get the smaller angle.';
+    formula = 'Smaller angle = (total angle ÷ 2) − offset';
+  }
+  const rule = document.createElement('strong');
+  rule.className = 'campaign-hint-rule';
+  rule.textContent = formula;
+  feedback.replaceChildren(document.createTextNode(hint + ' '),rule);
+});
+nextButton.addEventListener('click', () => {
+  const position = current === 0 ? flight : step;
+  if (nextButton.disabled || !missionRecords(current)[position]?.cleared || position + 1 >= questionCount(current)) return;
+  if (current === 0) flight++;
+  else step++;
+  show();
+  fields[0].focus();
+});
 
 function line(from, to, color = '#775aa4', width = 3) {
   context.strokeStyle = color;
@@ -62,10 +222,18 @@ function marker(point, radius, color, outline = false) {
   }
 }
 
-const coordinates = ([x,y]) => [98 + x * 27, 282 - y * 27];
+const coordinates = ([x,y]) => [190 + x * 22, 214 - y * 22];
 function draw(mission, amount = 0) {
-  context.fillStyle = '#17122c';
+  if (current === 0) { midpointProgress = amount; drawMidpointScene(context, scene.width, scene.height, {...currentFlight(), sector: flight, destination, progress: amount, correct, time: reducedMotion.matches ? 0 : performance.now()/1000}); return; }
+  context.save();
+  const scale = scene.height / 300;
+  context.fillStyle = ['#17122c','#102332','#291633'][step];
   context.fillRect(0, 0, scene.width, scene.height);
+  context.translate((scene.width - 460 * scale) / 2, 0);
+  context.scale(scale, scale);
+  try {
+  context.fillStyle = ['#17122c','#102332','#291633'][step];
+  context.fillRect(0, 0, 460, 300);
   for (let n = 0; n <= 10; n++) {
     line(coordinates([n,0]), coordinates([n,10]), '#33274c', 1);
     line(coordinates([0,n]), coordinates([10,n]), '#33274c', 1);
@@ -84,7 +252,11 @@ function draw(mission, amount = 0) {
       const start = coordinates([0,0]);
       marker([start[0] + (target[0]-start[0])*amount, start[1] + (target[1]-start[1])*amount], 7, '#67ead3');
       if (current === 2 || current === 7) {
-        const radius = current === 2 ? Math.hypot(81,81) : 54;
+        const [ax, ay] = points[0];
+        const radius = current === 2 ? Math.hypot(ax - target[0], ay - target[1]) : Math.min(...points.map(([x,y], i) => {
+          const [bx,by] = points[(i + 1) % points.length];
+          return Math.abs((bx - x) * (target[1] - y) - (by - y) * (target[0] - x)) / Math.hypot(bx - x, by - y);
+        }));
         marker(target, radius * amount, '#67ead3', true);
       } else {
         marker(target, 18 * amount, '#67ead3', true);
@@ -113,59 +285,396 @@ function draw(mission, amount = 0) {
       line(pivot,[230 - 135*amount,102],'#67ead3',6);
     }
   }
+  } finally { context.restore(); }
 }
 
 function show() {
   cancelAnimationFrame(frame);
   current = Number(picker.value);
-  const mission = missions[current];
-  prompt.textContent = instructions[current];
-  scene.setAttribute('aria-label', instructions[current]);
+  midpointProgress = 0;
+  destination = null;
+  correct = false;
+  nextButton.disabled = true;
+  const mission = challenge();
+  gameTitle.textContent = mission.title.split(' · ')[1];
+  const [a,b] = currentFlight().points;
+  const [stage, objective] = route[flight];
+  const finished = missionCleared(current);
+  prompt.textContent = current === 0
+    ? `${stage}: ${objective} Fly from beacon A(${a.join(', ')}) to the portal halfway to B(${b.join(', ')}). Enter exact x and y coordinates. Fractions and decimals are accepted.`
+    : mission.question;
+  updateGameProgress();
+  scene.setAttribute('aria-label', prompt.textContent);
   fields.forEach((field, index) => {
     const text = mission.labels[index];
-    field.closest('label').hidden = !text;
+    field.closest('.signed-coordinate').hidden = !text;
+    const signButton = signButtons[index];
+    signButton.setAttribute('aria-label', 'Change sign for ' + (text || 'answer'));
+    signButton.disabled = finished;
+    const fractionButton = fractionButtons[index];
+    fractionButton.setAttribute('aria-label', 'Insert fraction slash for ' + (text || 'answer'));
+    fractionButton.disabled = finished;
     field.required = Boolean(text);
     field.value = '';
     field.previousElementSibling.textContent = text || '';
   });
-  form.querySelector('button').textContent = `Run ${mission.command}`;
+  runButton.textContent = 'Submit';
+  runButton.title = `Run ${mission.command}`;
+  runButton.disabled = finished;
+  fields.forEach(field => { field.disabled = finished; });
+  hintButton.disabled = finished;
   proof.hidden = true;
-  feedback.textContent = '';
-  tally.textContent = `${missions.filter((_, i) => completed[i]).length} / ${missions.length} missions cleared`;
+  feedback.textContent = finished ? 'Mission complete. All checkpoints cleared.' : '';
   draw(mission);
 }
 
 missions.forEach((mission, i) => picker.add(new Option(mission.title, i)));
-picker.addEventListener('change', show);
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (!activeGame || correct || missionCleared(current)) return;
   cancelAnimationFrame(frame);
-  const mission = missions[current];
+  const mission = challenge();
   const values = fields.slice(0, mission.answer.length).map(field => {
-    const text = field.value.trim();
+    const text = field.value.trim().replaceAll('−', '-');
     if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(text)) return NaN;
     const [numerator, denominator = 1] = text.split('/').map(Number);
     return numerator / denominator;
   });
-  if (!values.every((value,i) => Number.isFinite(value) && Math.abs(value - mission.answer[i]) < 0.0001)) {
-    draw(mission);
-    feedback.textContent = 'The command did not unlock the mission. Check your construction or calculation and try again.';
-    proof.hidden = true;
+  if (current === 0) {
+    if (!values.every(Number.isFinite)) {
+      feedback.textContent = 'Enter a valid number for both coordinates. The flight computer accepts fractions and decimals.';
+      return;
+    }
+    const answer = currentFlight().answer;
+    const errors = values.map((value,i) => Math.abs(value-answer[i]) > 1e-9);
+    correct = errors.every(error => !error);
+    destination = values.map((value,i) => Math.max(i ? -5 : -12, Math.min(i ? 5 : 12, value)));
+    const attempt = record();
+    attempt.attempts++;
+    const result = correct
+      ? flight === flights.length - 1
+        ? 'Mission complete. The exit portal is open and your pilot made it home.'
+        : `Checkpoint cleared. Up next: ${route[flight+1][0]}.`
+      : `Portal locked. Recalculate the ${errors[0] && errors[1] ? 'x and y coordinates' : errors[0] ? 'x-coordinate' : 'y-coordinate'}.`;
+    if (correct) {
+      attempt.hits++;
+      attempt.cleared = true;
+      attempt.mastered ||= attempt.attempts === 1 && attempt.hints === 0;
+      if (routeCleared()) completed[0] = true;
+      runButton.disabled = true;
+      hintButton.disabled = true;
+          proof.querySelector('p').textContent = `Subtracting A from the midpoint gives half of B − A on each axis, so the midpoint is equally far from both beacons along the same line.`;
+    }
+    saveFlight();
+    const start = performance.now();
+    const finish = () => {
+      feedback.textContent = result;
+      nextButton.disabled = !correct || routeCleared();
+      if (!nextButton.disabled) nextButton.focus();
+      hintButton.disabled = correct;
+      proof.hidden = !correct;
+    };
+    function fly(time) {
+      const amount = reducedMotion.matches ? 1 : Math.min(1, (time-start)/810);
+      draw(mission, amount);
+      if (amount < 1) frame = requestAnimationFrame(fly);
+      else finish();
+    }
+    feedback.textContent = 'Flight in progress…';
+    frame = requestAnimationFrame(fly);
     return;
   }
-  completed[current] = true;
-  try { localStorage.setItem(key, JSON.stringify(completed)); } catch {}
-  tally.textContent = `${missions.filter((_, i) => completed[i]).length} / ${missions.length} missions cleared`;
-  feedback.textContent = mission.effect;
-  proof.hidden = false;
-  proof.querySelector('p').textContent = mission.why;
+  if (!values.every(Number.isFinite)) {
+    feedback.textContent = 'Enter a number for each answer. Fractions and decimals are accepted.';
+    return;
+  }
+  const attempt = record();
+  attempt.attempts++;
+  correct = values.every((value,i) => Math.abs(value - mission.answer[i]) < 1e-9);
+  if (!correct) {
+    saveFlight();
+    draw(mission);
+    feedback.textContent = current === 3 ? 'The span is still unstable. Check both strict triangle inequality bounds.' :
+      current === 4 ? 'The guide is still misaligned. Recheck how the angle is divided.' :
+      current === 5 ? 'The gate stayed locked. Compare the order of the included angles.' :
+      'The target stayed offline. Check the construction and both coordinates.';
+    return;
+  }
+  attempt.hits++;
+  attempt.cleared = true;
+  attempt.mastered ||= attempt.attempts === 1 && attempt.hints === 0;
+  if (missionCleared(current)) completed[current] = true;
+  saveFlight();
+  runButton.disabled = true;
+  hintButton.disabled = true;
   const start = performance.now();
   function animate(time) {
-    const amount = Math.min(1, (time-start)/650);
+    const amount = reducedMotion.matches ? 1 : Math.min(1, (time-start)/650);
     draw(mission, amount);
-    if (amount < 1) frame = requestAnimationFrame(animate);
+    if (amount < 1) {
+      frame = requestAnimationFrame(animate);
+      return;
+    }
+    feedback.textContent = missionCleared(current) ? 'Mission complete. All checkpoints cleared.' : mission.effect;
+    proof.querySelector('p').textContent = mission.why;
+    proof.hidden = false;
+    nextButton.disabled = missionCleared(current);
+    if (!nextButton.disabled) nextButton.focus();
   }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) draw(mission, 1);
-  else frame = requestAnimationFrame(animate);
+  feedback.textContent = 'Activating checkpoint…';
+  frame = requestAnimationFrame(animate);
 });
-show();
+
+setInterval(() => {
+  if (activeGame && current === 0 && !document.hidden && !reducedMotion.matches) {
+    draw(missions[0], midpointProgress);
+  }
+}, 100);
+
+const worldList = [
+  {title:'Code Your Hero', logo:'⟐', missions:[0], sky:'#27144e', light:'#55daff'},
+  {title:'Trials of Olympus', logo:'Ω', missions:[1,5], sky:'#55395d', light:'#ffc070'},
+  {title:'Hero Academy', logo:'⚡', missions:[2,6], sky:'#122f55', light:'#63f0ed'},
+  {title:'Geometry Rush', logo:'⟫', missions:[3], sky:'#384629', light:'#ffbf71'},
+  {title:'Beauty Empire', logo:'✦', missions:[4,7], sky:'#552041', light:'#ff9dcf'},
+];
+function paintCover(canvas, world, page) {
+  const ctx = canvas.getContext('2d');
+  if (!page) {
+    const points = [[-5, 0], [5, 0]];
+    drawMidpointScene(ctx, canvas.width, canvas.height, { points, answer:[0,0],
+      destination:[0,0], progress:.56, correct:true, time:1.1, sector:3, cover:true });
+    return;
+  }
+  const sky = ctx.createLinearGradient(0,0,0,540);
+  sky.addColorStop(0,'#100c23');
+  sky.addColorStop(1,world.sky);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,960,540);
+  const halo = ctx.createRadialGradient(520,210,20,520,210,310);
+  halo.addColorStop(0,world.light);
+  halo.addColorStop(1,'transparent');
+  ctx.globalAlpha = .42;
+  ctx.fillStyle = halo;
+  ctx.fillRect(0,0,960,540);
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 35; i++) {
+    ctx.fillStyle = i % 3 ? '#eacfff86' : world.light;
+    ctx.fillRect((i * 137) % 960, 28 + (i * 77) % 455, i % 3 ? 2 : 4, 2);
+  }
+  for (let row = 0; row < 3; row++) {
+    ctx.fillStyle = [world.sky,'#251a37','#130e24'][row];
+    ctx.beginPath();
+    ctx.moveTo(0,540);
+    for (let i = 0; i <= 12; i++) ctx.lineTo(i*80, 325 + row*55 - ((i*109 + row*43) % 110));
+    ctx.lineTo(960,540);
+    ctx.fill();
+  }
+  ctx.fillStyle = world.light;
+  ctx.strokeStyle = world.light;
+  ctx.lineWidth = 8;
+  ctx.shadowColor = world.light;
+  ctx.shadowBlur = 25;
+  if (page === 1) {
+    ctx.beginPath(); ctx.moveTo(250,240); ctx.lineTo(480,108); ctx.lineTo(710,240); ctx.closePath(); ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const x = 295 + i * 93;
+      ctx.fillRect(x,254,18,135);
+      ctx.fillRect(x-11,252,40,9);
+    }
+    ctx.fillRect(250,395,460,9);
+  } else if (page === 2) {
+    ctx.beginPath(); ctx.moveTo(480,123); ctx.lineTo(625,178); ctx.lineTo(603,312);
+    ctx.quadraticCurveTo(580,375,480,421); ctx.quadraticCurveTo(380,375,357,312);
+    ctx.lineTo(335,178); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(504,180); ctx.lineTo(428,282); ctx.lineTo(481,276);
+    ctx.lineTo(451,352); ctx.lineTo(545,241); ctx.lineTo(489,247); ctx.closePath(); ctx.fill();
+  } else if (page === 3) {
+    ctx.beginPath(); ctx.moveTo(132,354); ctx.quadraticCurveTo(480,34,828,354); ctx.stroke();
+    ctx.fillRect(120,350,720,12);
+    for (let i = 1; i <= 7; i++) {
+      const u = i / 8;
+      ctx.fillRect(132 + 696*u,354 - 640*u*(1-u),5,640*u*(1-u));
+    }
+  } else {
+    ctx.beginPath(); ctx.moveTo(316,236); ctx.lineTo(380,154); ctx.lineTo(580,154);
+    ctx.lineTo(644,236); ctx.lineTo(480,414); ctx.closePath();
+    ctx.moveTo(316,236); ctx.lineTo(644,236);
+    ctx.moveTo(422,154); ctx.lineTo(398,236); ctx.lineTo(480,414);
+    ctx.lineTo(562,236); ctx.lineTo(538,154); ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+}
+
+const main = document.querySelector('main');
+const nav = document.querySelector('#app-nav');
+document.querySelector('body > header').append(nav);
+const byId = id => document.getElementById(id);
+const element = (tag, text, className) => {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (className) item.className = className;
+  return item;
+};
+const home = element('section','');
+home.id = 'student-home';
+const homeIntro = element('div','');
+homeIntro.append(element('h2','MathVerse'),element('p','Geometry and probability'));
+const destinations = element('div','','home-destinations');
+for (const [label, description, target] of [
+  ['Learn','Worked examples, checkpoints, and lesson quizzes.','learn'],
+  ['Practice','A specific lesson or a mixed review.','practice'],
+  ['Games','Explore worlds and play math missions.','games'],
+  ['Progress','Review practice results and mastery.','progress']
+]) {
+  const link = element('a','','home-destination');
+  link.href = '#' + target;
+  const arrow = element('span','→');
+  arrow.setAttribute('aria-hidden','true');
+  link.append(element('strong',label),arrow,element('small',description));
+  destinations.append(link);
+}
+const totals = document.querySelector('header .stats');
+totals.classList.add('home-stats');
+home.append(homeIntro,destinations,totals);
+
+const getSection = selector => document.querySelector(selector).closest('section');
+const lobby = element('section','');
+lobby.id = 'lobby';
+const worldHeader = element('h2','Games');
+worldHeader.tabIndex = -1;
+const cover = element('div','','world-cover');
+const artwork = element('canvas','');
+artwork.width = 960;
+artwork.height = 540;
+artwork.setAttribute('aria-hidden','true');
+const worldInfo = element('div','','world-info');
+cover.append(artwork, worldInfo);
+const pager = element('div','','lobby-pager');
+const prev = element('button','← Previous');
+const count = element('span','');
+count.setAttribute('aria-live','polite');
+const next = element('button','Next →');
+pager.append(prev,count,next);
+const worldSelect = element('select','');
+worldSelect.id = 'world-select';
+worldSelect.setAttribute('aria-label','Game world');
+worldList.forEach((world,i) => worldSelect.add(new Option(world.title,i)));
+worldSelect.onchange = () => { page = Number(worldSelect.value); paintLobby(); };
+lobby.append(worldHeader,worldSelect,cover,pager);
+main.append(home,lobby);
+const submenu = element('nav','');
+submenu.id = 'screen-menu';
+submenu.setAttribute('aria-label','Section navigation');
+main.prepend(submenu);
+
+const appProgress = element('section','');
+appProgress.append(element('h2','Campaign progress'));
+const progressList = element('ul','');
+appProgress.append(progressList);
+main.append(appProgress);
+const sections = {
+  home: [['Overview','home',home], ['Curriculum','roadmap',getSection('main > section:nth-of-type(3) h2')]],
+  games: [['Campaign','games',lobby],['Arcade','arcade',byId('games')],['Coding Lab','gamelab',byId('gamelab')]],
+  learn: [['Guided lessons','learn',getSection('#lessons')],['Triangle lab','triangle-lab',getSection('#hinge')]],
+  practice: [['Practice','practice',byId('mission')],['Worksheets','worksheet',byId('worksheet')]],
+  progress: [['Practice report','progress',byId('progress')],['Campaign','campaign-progress',appProgress],['Cloud profile','cloud',byId('cloud')]],
+};
+sections.games.splice(1,0,['Platformer','platformer',getSection('a[href="/play"]')]);
+const groupLinks = Object.entries(sections).flatMap(([group, entries]) => entries.map(entry => ({group, entry})));
+const panels = [...new Set([...main.querySelectorAll(':scope > section'), home, lobby, appProgress, campaign])];
+const quiz = byId('quiz');
+const quizReturn = element('button','← Practice setup','secondary quiz-back');
+quizReturn.onclick = () => { location.hash = 'practice'; };
+quiz.prepend(quizReturn);
+let page = 0;
+function paintLobby() {
+  const world = worldList[page];
+  worldSelect.value = String(page);
+  paintCover(artwork,world,page);
+  const logo = element('span',world.logo,'world-logo');
+  logo.setAttribute('aria-hidden','true');
+  worldInfo.replaceChildren(logo,element('h3',world.title),element('p','Available missions'));
+  world.missions.forEach(index => {
+    const title = missions[index].title.split(' · ')[1];
+    const cleared = checkedCount(index,'cleared');
+    const mastered = checkedCount(index,'mastered');
+    const total = questionCount(index);
+    const action = cleared === total ? 'Review' : Object.values(missionRecords(index)).some(item => item.attempts || item.hints) ? 'Resume' : 'Play';
+    const launch = element('button',`${action} · ${title}`);
+    launch.append(element('small',`${cleared}/${total} cleared · ${mastered}/${total} mastered`));
+    launch.onclick = () => { location.hash = `play-${index}`; };
+    worldInfo.append(launch);
+  });
+  count.textContent = `Game ${page + 1} of ${worldList.length}`;
+  prev.disabled = page === 0;
+  next.disabled = page === worldList.length - 1;
+}
+prev.onclick = () => { if (page > 0) { page--; paintLobby(); } };
+next.onclick = () => { if (page < worldList.length - 1) { page++; paintLobby(); } };
+
+function firstUncleared(index) {
+  const unanswered = Array.from({length:questionCount(index)},(_,i) => i)
+    .find(i => !missionRecords(index)[i]?.cleared);
+  return unanswered ?? questionCount(index)-1;
+}
+function showScreen() {
+  const target = location.hash.slice(1) || 'home';
+  const game = /^play-([0-7])$/.exec(target);
+  activeGame = Boolean(game);
+  document.body.classList.toggle('playing',activeGame);
+  panels.forEach(panel => { panel.hidden = true; });
+  if (game) {
+    const index = Number(game[1]);
+    page = worldList.findIndex(world => world.missions.includes(index));
+    picker.value = String(index);
+    if (index === 0) flight = firstUncleared(index);
+    else step = firstUncleared(index);
+    campaign.hidden = false;
+    show();
+    gameTitle.focus({preventScroll:true});
+    return;
+  }
+  cancelAnimationFrame(frame);
+  const alias = {campaign:'games',mission:'practice','practice-report':'progress'};
+  const matched = groupLinks.find(({entry}) => entry[1] === (alias[target] ?? target)) ?? groupLinks[0];
+  const group = target === 'quiz' ? 'practice' : matched.group;
+  const panel = target === 'quiz' && byId('question').textContent ? quiz : matched.entry[2];
+  panel.hidden = false;
+  nav.querySelectorAll('a').forEach(link => {
+    if (link.hash === `#${group}`) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  submenu.replaceChildren(...sections[group].map(([label, id, section]) => {
+    const link = element('a',label);
+    link.href = `#${id}`;
+    if (section === panel || (target === 'quiz' && id === 'practice' && panel === quiz)) link.setAttribute('aria-current','page');
+    return link;
+  }));
+  if (panel === lobby) paintLobby();
+  if (panel === quiz) { panel.scrollTop = 0; byId('question').focus({preventScroll:true}); }
+  if (panel === appProgress) progressList.replaceChildren(...missions.map((m,i) =>
+    element('li',`${m.title.split(' · ')[1]} · ${checkedCount(i,'cleared')}/${questionCount(i)} cleared · ${checkedCount(i,'mastered')} mastered`)));
+}
+const exit = byId('game-exit');
+const fullscreen = byId('game-fullscreen');
+exit.onclick = () => {
+  if (document.fullscreenElement === campaign) document.exitFullscreen().catch(() => {});
+  location.hash = 'games';
+};
+if (document.fullscreenEnabled && campaign.requestFullscreen) {
+  fullscreen.hidden = false;
+  fullscreen.onclick = async () => {
+    try {
+      if (document.fullscreenElement === campaign) await document.exitFullscreen();
+      else await campaign.requestFullscreen();
+    } catch {
+      feedback.textContent = 'Browser full screen is unavailable. You can keep playing here.';
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement === campaign ? 'Leave full screen' : 'Full screen';
+  });
+}
+window.addEventListener('hashchange',showScreen);
+showScreen();

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MathVerse Group Rooms</title>
-  <link rel="stylesheet" href="/rooms.css?v=compact-toolbar">
-  <script type="module" src="/rooms.js?v=compact-toolbar"></script>
+  <link rel="stylesheet" href="/rooms.css?v=collaboration">
+  <script type="module" src="/rooms.js?v=collaboration"></script>
 </head>
 <body>
   <header><a href="/#home">← MathVerse</a><strong>Group rooms</strong></header>
@@ -44,9 +44,15 @@
             <span class="pen-swatch" aria-hidden="true"></span>
             <select id="pen" aria-label="Pen color"><option value="#6037a6">Purple</option><option value="#18668d">Blue</option><option value="#b12f54">Rose</option><option value="#241c36">Black</option></select>
           </label>
-          <button id="clear" class="icon-button" aria-label="Clear drawing" title="Clear drawing" hidden>
+          <div id="eraser">
+          <button id="clear" class="icon-button" aria-label="Clear my drawing" title="Clear my drawing">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 20-5.5-5.5a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0l6 6a2 2 0 0 1 0 2.8L12.8 20H9Zm-2-11 8 8m-2.2 3H21"/></svg>
           </button>
+          <div id="clear-options" hidden>
+            <button id="clear-mine" type="button">Clear my drawing</button>
+            <button id="clear-everyone" type="button">Clear everyone’s drawing</button>
+          </div>
+          </div>
         </div>
         <button id="enable-audio" hidden>Enable audio</button>
       </div>
@@ -66,9 +72,25 @@
         </div>
         <aside id="chat" hidden aria-label="Room chat">
           <div id="messages" role="log" aria-live="polite"></div>
-          <form id="message-form"><input id="message" aria-label="Message" maxlength="400" required placeholder="Type a message"><button>Send</button></form>
+          <form id="message-form">
+            <button id="attach" type="button" class="icon-button" aria-label="Share a file or screenshot" title="Share a file or screenshot">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 13 7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l9-9m-6 13 8-8"/></svg>
+            </button>
+            <input id="attachment" type="file" hidden accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.csv,.docx,.xlsx,.pptx">
+            <input id="message" aria-label="Message" maxlength="400" required placeholder="Type a message">
+            <button type="submit">Send</button>
+          </form>
+          <p id="attachment-status" role="status"></p>
         </aside>
       </div>
+      <dialog id="file-preview" aria-labelledby="file-title">
+        <p id="file-title"></p>
+        <img id="file-image" alt="">
+        <div class="actions">
+          <a id="save-image" class="file-download">Download image</a>
+          <form method="dialog"><button>Close</button></form>
+        </div>
+      </dialog>
       <p id="room-status" role="status"></p>
     </section>
   </main>

@@ -161,10 +161,25 @@ $('end').onclick = async () => {
     try { await request('end'); leave('Group ended.'); }
     catch (err) { status(err.message); }
 };
+const chatPanel = $('chat');
+const chatViewport = window.visualViewport;
+if (new URLSearchParams(location.search).get('chat-layout') === 'screen') chatPanel.dataset.layout = 'screen';
+function fitChatToViewport() {
+    if (chatPanel.hidden || !chatViewport) return;
+    const panelTop = chatPanel.getBoundingClientRect().top;
+    const height = Math.max(104, chatViewport.offsetTop + chatViewport.height - panelTop - 8);
+    chatPanel.style.setProperty('--chat-visible-height', `${height}px`);
+}
+chatViewport?.addEventListener('resize', fitChatToViewport);
+chatViewport?.addEventListener('scroll', fitChatToViewport);
+window.addEventListener('resize', fitChatToViewport);
 function setChatOpen(open, restoreFocus = false) {
     $('chat').hidden = !open;
     $('chat-toggle').setAttribute('aria-expanded',String(open));
-    if (open) $('messages').scrollTop = $('messages').scrollHeight;
+    if (open) {
+        fitChatToViewport();
+        $('messages').scrollTop = $('messages').scrollHeight;
+    }
     else if (restoreFocus) $('chat-toggle').focus({preventScroll:true});
 }
 $('chat-toggle').onclick = () => setChatOpen($('chat').hidden);

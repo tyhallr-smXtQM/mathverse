@@ -326,6 +326,8 @@ function show() {
   proof.hidden = true;
   feedback.textContent = finished ? 'Mission complete. All checkpoints cleared.' : '';
   draw(mission);
+  if (window.parent !== window)
+    window.parent.postMessage({type:'mv-room-view',view:'play-' + current + '~' + (current === 0 ? flight : step)},location.origin);
 }
 
 missions.forEach((mission, i) => picker.add(new Option(mission.title, i)));
@@ -520,24 +522,27 @@ const home = element('section','');
 home.id = 'student-home';
 const homeIntro = element('div','');
 homeIntro.append(element('h2','MathVerse'),element('p','Geometry and probability'));
-const destinations = element('div','','home-destinations');
-for (const [label, description, target] of [
-  ['Join group','Work through math with classmates or a teacher.','/rooms.html'],
-  ['Learn','Worked examples, checkpoints, and lesson quizzes.','learn'],
-  ['Practice','A specific lesson or a mixed review.','practice'],
-  ['Games','Explore worlds and play math missions.','games'],
-  ['Progress','Review practice results and mastery.','progress']
-]) {
-  const link = element('a','','home-destination');
-  link.href = target.startsWith('/') ? target : '#' + target;
-  const arrow = element('span','→');
-  arrow.setAttribute('aria-hidden','true');
-  link.append(element('strong',label),arrow,element('small',description));
-  destinations.append(link);
-}
+const nextLesson = element('div','','dashboard-next');
+const reviewStatus = element('div','','dashboard-review');
 const totals = document.querySelector('header .stats');
 totals.classList.add('home-stats');
-home.append(homeIntro,destinations,totals);
+home.append(homeIntro,nextLesson,totals,reviewStatus);
+function refreshDashboard() {
+  let recent, remaining = 0;
+  try {
+    recent = JSON.parse(localStorage.getItem('mv-last-lesson') || 'null');
+    remaining = new Set(JSON.parse(localStorage.getItem('geo5-v1') || '{}').missed || []).size;
+  } catch {}
+  const valid = recent && /^\d+-\d+$/.test(recent.id) && typeof recent.title === 'string';
+  const link = element('a',valid ? 'Continue lesson' : 'Start first lesson');
+  link.href = '#learn';
+  link.onclick = () => window.dispatchEvent(new CustomEvent('mathverse-resume-lesson',{detail:valid ? recent.id : '1-1'}));
+  nextLesson.replaceChildren(element('h3',valid ? 'Pick up where you left off' : 'Start your first lesson'),
+    element('p',valid ? recent.id + ' · ' + recent.title : '1-1 · Measuring Segments and Angles'),link);
+  reviewStatus.replaceChildren(element('strong','Missed questions'), element('p',remaining ?
+    remaining + (remaining === 1 ? ' question' : ' questions') + ' to retry in Practice.' :
+    'Questions to retry will appear here after practice.'));
+}
 
 const getSection = selector => document.querySelector(selector).closest('section');
 const lobby = element('section','');
@@ -575,7 +580,7 @@ const progressList = element('ul','');
 appProgress.append(progressList);
 main.append(appProgress);
 const sections = {
-  home: [['Overview','home',home], ['Curriculum','roadmap',getSection('main > section:nth-of-type(3) h2')]],
+  home: [['Overview','home',home], ['Curriculum','roadmap',getSection('main > section:nth-of-type(3) h2')], ['Join group','/rooms.html',null]],
   games: [['Campaign','games',lobby],['Arcade','arcade',byId('games')],['Coding Lab','gamelab',byId('gamelab')]],
   learn: [['Guided lessons','learn',getSection('#lessons')],['Triangle lab','triangle-lab',getSection('#hinge')]],
   practice: [['Practice','practice',byId('mission')],['Worksheets','worksheet',byId('worksheet')]],
@@ -621,7 +626,7 @@ function firstUncleared(index) {
 }
 function showScreen() {
   const target = location.hash.slice(1) || 'home';
-  const game = /^play-([0-7])$/.exec(target);
+  const game = /^play-([0-7])(?:~([0-5]))?$/.exec(target);
   activeGame = Boolean(game);
   document.body.classList.toggle('playing',activeGame);
   panels.forEach(panel => { panel.hidden = true; });
@@ -629,8 +634,9 @@ function showScreen() {
     const index = Number(game[1]);
     page = worldList.findIndex(world => world.missions.includes(index));
     picker.value = String(index);
-    if (index === 0) flight = firstUncleared(index);
-    else step = firstUncleared(index);
+    const position = game[2] !== undefined && window.parent !== window ? Math.min(Number(game[2]),questionCount(index)-1) : firstUncleared(index);
+    if (index === 0) flight = position;
+    else step = position;
     campaign.hidden = false;
     show();
     gameTitle.focus({preventScroll:true});
@@ -648,10 +654,11 @@ function showScreen() {
   });
   submenu.replaceChildren(...sections[group].map(([label, id, section]) => {
     const link = element('a',label);
-    link.href = `#${id}`;
+    link.href = id.startsWith('/') ? id : '#' + id;
     if (section === panel || (target === 'quiz' && id === 'practice' && panel === quiz)) link.setAttribute('aria-current','page');
     return link;
   }));
+  if (panel === home) refreshDashboard();
   if (panel === lobby) paintLobby();
   if (panel === quiz) { panel.scrollTop = 0; byId('question').focus({preventScroll:true}); }
   if (panel === appProgress) progressList.replaceChildren(...missions.map((m,i) =>

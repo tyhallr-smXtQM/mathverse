@@ -99,3 +99,14 @@ canvas{touch-action:none;object-fit:fill;flex:1;min-height:0}
   #room{padding-inline:2px}
   .room-toolbar,.room-tabs,.room-tools{column-gap:0}
 }
+
+body:has(#activity-area[data-campaign]:not([hidden])) .site-header {
+  background:#fff; color:#241c36; border-bottom:1px solid var(--line);
+}
+body:has(#activity-area[data-campaign]:not([hidden])) .site-header a {
+  color:#241c36; font-weight:700;
+}
+#room:has(#activity-area[data-campaign]:not([hidden])) .room-toolbar {
+  padding-bottom:5px; border-bottom:1px solid #ece6f4;
+}
+#activity-area[data-campaign] { background:#f5f2fa; border-radius:14px; }

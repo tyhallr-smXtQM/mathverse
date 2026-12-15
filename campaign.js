@@ -145,10 +145,29 @@ function updateGameProgress() {
   stats.textContent = `${attempts} attempts · ${attempts ? Math.round(100*hits/attempts)+'% accuracy' : 'No attempts yet'} · ${hints} hints · ${mastered}/${total} mastered`;
 }
 
+const midpointRule = 'M = ((x₁ + x₂) / 2, (y₁ + y₂) / 2)';
+const missionHints = [
+  ['Average the two x-coordinates, then average the two y-coordinates.', midpointRule],
+  ['Average the corresponding coordinates of all three vertices.', 'G = ((x₁ + x₂ + x₃) / 3, (y₁ + y₂ + y₃) / 3)'],
+  ['Find the endpoints of the hypotenuse. Their midpoint is the circumcenter.', midpointRule],
+  ['Find the strict bounds first, then choose the whole-number length the question asks for.', '|a − b| < c < a + b'],
+  ['Start by finding half of the total angle.', 'Half-angle = total angle ÷ 2'],
+  ['The braces match, so compare the included angles to compare the openings.', 'Larger included angle → longer opposite side'],
+  ['Find the right-angle vertex. Both legs are altitudes and meet there.', 'Orthocenter = right-angle vertex'],
+  ['Find the inradius. From the right-angle vertex, move that distance along both coordinate axes toward the interior.', 'r = (leg₁ + leg₂ − hypotenuse) / 2'],
+];
 hintButton.addEventListener('click', () => {
   record().hints++;
   saveFlight();
-  feedback.textContent = current === 0 ? 'Average the x-coordinates and then the y-coordinates.' : challenge().why;
+  let [hint, formula] = missionHints[current];
+  if (current === 4 && step === 2) {
+    hint = 'Find half of the total angle, then subtract the seam’s offset to get the smaller angle.';
+    formula = 'Smaller angle = (total angle ÷ 2) − offset';
+  }
+  const rule = document.createElement('strong');
+  rule.className = 'campaign-hint-rule';
+  rule.textContent = formula;
+  feedback.replaceChildren(document.createTextNode(hint + ' '),rule);
 });
 nextButton.addEventListener('click', () => {
   const position = current === 0 ? flight : step;

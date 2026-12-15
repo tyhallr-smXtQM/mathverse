@@ -26,19 +26,28 @@ let frameReady = false;
 let visibleView = 'board';
 let activityView = 'learn';
 let scrollOffset = 0;
-
+let drawingQueue = Promise.resolve();
+let previewUrl;
 
 async function request(action, body = {}, session = room) {
-    const response = await fetch('/api/rooms', {
+    const endpoint = ['upload','download'].includes(action) ? '/api/room-file' : '/api/rooms';
+    const response = await fetch(endpoint, {
         method: 'POST', headers: {'Content-Type':'application/json'},
         body: JSON.stringify({...session, ...body, action}),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(endpoint === '/api/room-file' ? 30000 : 10000),
     });
+    if (response.ok && action === 'download') return response.blob();
     const result = await response.json();
     if (!response.ok) throw Object.assign(new Error(result.error || 'Room unavailable.'), { status:response.status });
     return result;
 }
 const send = (kind, payload, target) => request('event', {kind,payload,target});
+function sendDrawing(kind, payload) {
+    const session = room;
+    drawingQueue = drawingQueue.then(async () => {
+        if (room === session) await request('event', {kind,payload}, session);
+    }).catch(err => { if (room === session) status(err.message); });
+}
 function status(text) { $('room-status').textContent = text; }
 function mediaStatus(text) { $('media-status').textContent = text; }
 function updateMicButton() {
@@ -49,6 +58,13 @@ function leave(message = '') {
     cancelAnimationFrame(paintFrame);
     clearTimeout(timer);
     room = null;
+    drawingQueue = Promise.resolve();
+    $('file-preview').close();
+    $('chat').hidden = true;
+    $('chat-toggle').setAttribute('aria-expanded','false');
+    setClearOptions(false);
+    $('attachment-status').textContent = '';
+    $('attach').disabled = false;
     activeStroke = null;
     pointer = null;
     for (const id of peers.keys()) closePeer(id);
@@ -83,7 +99,11 @@ async function enter(action) {
         $('messages').replaceChildren();
         draw();
         $('code').textContent = room.code;
-        $('end').hidden = $('clear').hidden = !room.host;
+        $('end').hidden = !room.host;
+        $('clear').setAttribute('aria-label', room.host ? 'Drawing clear options' : 'Clear my drawing');
+        $('clear').title = room.host ? 'Drawing clear options' : 'Clear my drawing';
+        if (room.host) $('clear').setAttribute('aria-expanded','false');
+        else $('clear').removeAttribute('aria-expanded');
         $('follow-option').hidden = room.host;
         $('participants').open = false;
         $('entry').hidden = true;
@@ -118,7 +138,7 @@ $('chat-toggle').onclick = () => {
 $('message-form').onsubmit = async event => {
     event.preventDefault();
     const input = $('message');
-    const button = event.currentTarget.querySelector('button');
+    const button = event.currentTarget.querySelector('button[type=submit]');
     const value = input.value.trim();
     if (!value || button.disabled) return;
     button.disabled = true;
@@ -126,11 +146,106 @@ $('message-form').onsubmit = async event => {
     catch (err) { status(err.message); }
     finally { button.disabled = false; }
 };
-$('clear').onclick = async () => {
-    if (!confirm('Clear the drawings on this screen?')) return;
-    try { await send('clear',visibleView); }
-    catch (err) { status(err.message); }
+function setClearOptions(open) {
+    $('clear-options').hidden = !open;
+    if (room?.host) $('clear').setAttribute('aria-expanded',String(open));
+}
+$('clear').onclick = () => {
+    if (room.host) setClearOptions($('clear-options').hidden);
+    else sendDrawing('clear-own',visibleView);
 };
+$('clear-mine').onclick = () => {
+    sendDrawing('clear-own',visibleView);
+    setClearOptions(false);
+    $('clear').focus();
+};
+$('clear-everyone').onclick = () => {
+    if (confirm('Clear everyone’s drawing on this screen?')) sendDrawing('clear',visibleView);
+    setClearOptions(false);
+    $('clear').focus();
+};
+document.addEventListener('click',event => {
+    if (!$('eraser').contains(event.target)) setClearOptions(false);
+});
+$('eraser').onkeydown = event => {
+    if (event.key === 'Escape') {
+        setClearOptions(false);
+        $('clear').focus();
+    }
+};
+
+const attachmentInput = $('attachment');
+function attachmentStatus(message) { $('attachment-status').textContent = message; }
+$('attach').onclick = () => attachmentInput.click();
+attachmentInput.onchange = async () => {
+    const [file] = attachmentInput.files;
+    attachmentInput.value = '';
+    if (!room || !file) return;
+    if (!file.size || file.size > 1400000) {
+        attachmentStatus('Choose a nonempty file up to 1.4 MB.');
+        return;
+    }
+    const session = room;
+    $('attach').disabled = true;
+    attachmentStatus('Sharing file…');
+    try {
+        const bytes = await new Promise((resolve,reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = () => reject(new Error('Could not read the file.'));
+            reader.readAsDataURL(file);
+        });
+        if (room !== session) return;
+        await request('upload',{file:{name:file.name,bytes}},session);
+        if (room === session) attachmentStatus('File shared.');
+    } catch (err) {
+        if (room === session) attachmentStatus(err.message);
+    } finally {
+        if (room === session) $('attach').disabled = false;
+    }
+};
+
+const filePreview = $('file-preview');
+filePreview.addEventListener('close', () => {
+    if (!filePreview.open && previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = undefined;
+        $('file-image').removeAttribute('src');
+        $('save-image').removeAttribute('href');
+    }
+});
+async function openAttachment(event, button) {
+    const session = room;
+    const {name, type} = event.payload;
+    button.disabled = true;
+    attachmentStatus('Loading file…');
+    try {
+        const blob = await request('download',{fileId:event.id},session);
+        if (room !== session) return;
+        const url = URL.createObjectURL(blob);
+        if (type.startsWith('image/')) {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = url;
+            $('file-title').textContent = name;
+            $('file-image').alt = name;
+            $('file-image').src = url;
+            $('save-image').href = url;
+            $('save-image').download = name;
+            if (!filePreview.open) filePreview.showModal();
+        } else {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url),30000);
+        }
+        attachmentStatus('');
+    } catch (err) {
+        if (room === session) attachmentStatus(err.message);
+    } finally {
+        button.disabled = false;
+    }
+}
 
 function renderPeople(list, host) {
     $('people-count').textContent = 'People (' + list.length + ')';
@@ -161,7 +276,17 @@ function renderMessage(event) {
     const line = document.createElement('p');
     const author = document.createElement('strong');
     author.textContent = event.name + ': ';
-    line.append(author,event.payload);
+    line.append(author);
+    if (event.kind === 'attachment') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'attachment-link';
+        button.textContent = event.payload.name;
+        button.setAttribute('aria-label',
+            (event.payload.type.startsWith('image/') ? 'View ' : 'Download ') + event.payload.name);
+        button.onclick = () => openAttachment(event,button);
+        line.append(button);
+    } else line.append(event.payload);
     messages.push(line);
     if (messages.length > 200) messages.shift().remove();
     $('messages').append(line);
@@ -178,9 +303,12 @@ async function sync(session) {
         for (const event of data.events) {
             lastEvent = event.id;
             if (event.kind === 'signal') receiveSignal(event);
-            else if (event.kind === 'stroke') strokes.push(event.payload);
-            else if (event.kind === 'clear') strokes = strokes.filter(stroke => (stroke.surface || 'board') !== (event.payload || 'board'));
-            else if (event.kind === 'chat') renderMessage(event);
+            else if (event.kind === 'stroke') strokes.push({...event.payload,author:event.author});
+            else if (event.kind === 'clear' || event.kind === 'clear-own') {
+                strokes = strokes.filter(stroke => (stroke.surface || 'board') !== (event.payload || 'board')
+                    || (event.kind === 'clear-own' && stroke.author !== event.author));
+            }
+            else if (event.kind === 'chat' || event.kind === 'attachment') renderMessage(event);
             else if (event.kind === 'scroll' && !room.host && $('follow').checked && event.payload.view === visibleView) {
                 $('activity').contentWindow.postMessage({type:'mv-room-scroll',offset:event.payload.offset},location.origin);
             }
@@ -189,7 +317,7 @@ async function sync(session) {
                 if (!room.host && $('follow').checked) showView(lastView);
             }
         }
-        if (data.events.some(event => ['stroke','clear'].includes(event.kind))) scheduleDraw();
+        if (data.events.some(event => ['stroke','clear','clear-own'].includes(event.kind))) scheduleDraw();
         if ($('room-status').textContent === 'Reconnecting to the group…') status('');
         if (data.events.length === 100) delay = 0;
     } catch (err) {
@@ -257,7 +385,7 @@ for (const canvas of [board,overlay]) {
         activeStroke = null;
         pointer = null;
         scheduleDraw();
-        if (stroke && room) void send('stroke',stroke).catch(err => status(err.message));
+        if (stroke && room) sendDrawing('stroke',stroke);
     };
 }
 function setDrawing(enabled) {

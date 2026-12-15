@@ -6,6 +6,15 @@ const scene = campaign.querySelector('canvas');
 const context = scene.getContext('2d');
 const form = campaign.querySelector('form');
 const fields = [...form.querySelectorAll('input')];
+const signButtons = [...form.querySelectorAll('[data-toggle-sign]')];
+signButtons.forEach((button, index) => {
+  button.addEventListener('click', () => {
+    const field = fields[index];
+    if (field.disabled || correct) return;
+    const value = field.value.trimStart();
+    field.value = /^[-−]/.test(value) ? value.slice(1) : '-' + value.replace(/^\+/, '');
+  });
+});
 const feedback = campaign.querySelector('[role=status]');
 const proof = campaign.querySelector('[data-proof]');
 const tally = campaign.querySelector('[data-tally]');
@@ -285,7 +294,10 @@ function show() {
   scene.setAttribute('aria-label', prompt.textContent);
   fields.forEach((field, index) => {
     const text = mission.labels[index];
-    field.closest('label').hidden = !text;
+    field.closest('.signed-coordinate').hidden = !text;
+    const signButton = signButtons[index];
+    signButton.setAttribute('aria-label', 'Change sign for ' + (text || 'answer'));
+    signButton.disabled = finished;
     field.required = Boolean(text);
     field.value = '';
     field.previousElementSibling.textContent = text || '';
@@ -307,7 +319,7 @@ form.addEventListener('submit', event => {
   cancelAnimationFrame(frame);
   const mission = challenge();
   const values = fields.slice(0, mission.answer.length).map(field => {
-    const text = field.value.trim();
+    const text = field.value.trim().replaceAll('−', '-');
     if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(text)) return NaN;
     const [numerator, denominator = 1] = text.split('/').map(Number);
     return numerator / denominator;

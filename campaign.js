@@ -15,6 +15,19 @@ signButtons.forEach((button, index) => {
     field.value = /^[-−]/.test(value) ? value.slice(1) : '-' + value.replace(/^\+/, '');
   });
 });
+const fractionButtons = [...form.querySelectorAll('[data-fraction-slash]')];
+fractionButtons.forEach((button, index) => {
+  const field = fields[index];
+  button.addEventListener('pointerdown', event => {
+    if (document.activeElement === field) event.preventDefault();
+  });
+  button.addEventListener('click', () => {
+    if (field.disabled || correct) return;
+    if (!field.value.includes('/')) field.value = field.value.trimEnd() + '/';
+    field.focus({ preventScroll: true });
+    field.setSelectionRange(field.value.length, field.value.length);
+  });
+});
 const feedback = campaign.querySelector('[role=status]');
 const proof = campaign.querySelector('[data-proof]');
 const tally = campaign.querySelector('[data-tally]');
@@ -298,6 +311,9 @@ function show() {
     const signButton = signButtons[index];
     signButton.setAttribute('aria-label', 'Change sign for ' + (text || 'answer'));
     signButton.disabled = finished;
+    const fractionButton = fractionButtons[index];
+    fractionButton.setAttribute('aria-label', 'Insert fraction slash for ' + (text || 'answer'));
+    fractionButton.disabled = finished;
     field.required = Boolean(text);
     field.value = '';
     field.previousElementSibling.textContent = text || '';

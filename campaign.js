@@ -13,6 +13,7 @@ signButtons.forEach((button, index) => {
     if (field.disabled || correct) return;
     const value = field.value.trimStart();
     field.value = /^[-−]/.test(value) ? value.slice(1) : '-' + value.replace(/^\+/, '');
+    shareInput(index);
   });
 });
 const fractionButtons = [...form.querySelectorAll('[data-fraction-slash]')];
@@ -26,12 +27,80 @@ fractionButtons.forEach((button, index) => {
     if (!field.value.includes('/')) field.value = field.value.trimEnd() + '/';
     field.focus({ preventScroll: true });
     field.setSelectionRange(field.value.length, field.value.length);
+    shareInput(index);
   });
 });
 const feedback = campaign.querySelector('[role=status]');
 const proof = campaign.querySelector('[data-proof]');
 const tally = campaign.querySelector('[data-tally]');
 const key = 'mv-story-v1';
+const sharedGame = window.parent !== window && new URL(location.href).searchParams.get('group') === '1';
+const sharedHistory = [];
+const pendingInputs = new Map();
+let lastSharedEvent = 0;
+let inputEdit = 0;
+let inputTimer;
+let replaying = false;
+const checkpoint = () => current === 0 ? flight : step;
+
+function sendGameAction(action, detail = {}) {
+  window.parent.postMessage({type:'mv-room-game-action',
+    payload:{mission:current, position:checkpoint(), action, ...detail}}, location.origin);
+}
+
+function flushInputs() {
+  clearTimeout(inputTimer);
+  for (const [field, draft] of pendingInputs) {
+    if (draft.sent) continue;
+    draft.sent = true;
+    sendGameAction('input', {field, value:draft.value, edit:draft.edit});
+  }
+}
+
+function shareInput(index) {
+  if (!sharedGame || !activeGame || correct) return;
+  pendingInputs.set(index,{value:fields[index].value.slice(0,40),edit:++inputEdit,sent:false});
+  clearTimeout(inputTimer);
+  inputTimer = setTimeout(flushInputs,180);
+}
+
+function receiveGameAction(item) {
+  if (item.mission !== current || item.position !== checkpoint()) return;
+  if (item.action === 'input' && !correct) {
+    const draft = pendingInputs.get(item.field);
+    if (!draft || (item.own && item.edit === draft.edit)) {
+      fields[item.field].value = item.value;
+      pendingInputs.delete(item.field);
+    }
+  }
+  if (item.action === 'submit' && !correct) {
+    item.values.forEach((value,index) => { fields[index].value = value; });
+    submitAnswer();
+  }
+  if (item.action === 'next') advanceCheckpoint();
+  if (item.action === 'hint' && !correct) showHint();
+}
+
+if (sharedGame) {
+  fields.forEach((field,index) => {
+    field.maxLength = 40;
+    field.addEventListener('input',() => shareInput(index));
+  });
+  window.addEventListener('message',event => {
+    if (event.source !== window.parent || event.origin !== location.origin) return;
+    if (event.data?.type === 'mv-room-game-error') {
+      pendingInputs.clear();
+      return;
+    }
+    if (event.data?.type !== 'mv-room-game-events') return;
+    for (const item of event.data.items) {
+      if (item.id <= lastSharedEvent) continue;
+      lastSharedEvent = item.id;
+      sharedHistory.push(item);
+      if (activeGame) receiveGameAction(item);
+    }
+  });
+}
 
 const missions = [
   { title: 'Code Your Hero · Midpoint Portal', command: 'moveTo', labels: ['x', 'y'], points: [[1,2],[9,6]], answer: [5,4], effect: 'Your hero reached the portal.', why: 'Average the corresponding coordinates of both towers.' },
@@ -57,7 +126,7 @@ const instructions = [
 
 let completed = {};
 try {
-  const stored = JSON.parse(localStorage.getItem(key) || '{}');
+  const stored = sharedGame ? {} : JSON.parse(localStorage.getItem(key) || '{}');
   if (stored && typeof stored === 'object' && !Array.isArray(stored)) completed = stored;
 } catch {}
 let current = 0;
@@ -149,7 +218,7 @@ function record() {
 
 function saveFlight() {
   completed.midpointFlights = records;
-  try { localStorage.setItem(key, JSON.stringify(completed)); } catch {}
+  if (!sharedGame) try { localStorage.setItem(key, JSON.stringify(completed)); } catch {}
   updateGameProgress();
 }
 
@@ -178,7 +247,7 @@ const missionHints = [
   ['Find the right-angle vertex. Both legs are altitudes and meet there.', 'Orthocenter = right-angle vertex'],
   ['Find the inradius. From the right-angle vertex, move that distance along both coordinate axes toward the interior.', 'r = (leg₁ + leg₂ − hypotenuse) / 2'],
 ];
-hintButton.addEventListener('click', () => {
+function showHint() {
   record().hints++;
   saveFlight();
   let [hint, formula] = missionHints[current];
@@ -190,15 +259,19 @@ hintButton.addEventListener('click', () => {
   rule.className = 'campaign-hint-rule';
   rule.textContent = formula;
   feedback.replaceChildren(document.createTextNode(hint + ' '),rule);
-});
-nextButton.addEventListener('click', () => {
-  const position = current === 0 ? flight : step;
+}
+hintButton.addEventListener('click', () => sharedGame ? sendGameAction('hint') : showHint());
+function advanceCheckpoint() {
+  const position = checkpoint();
   if (nextButton.disabled || !missionRecords(current)[position]?.cleared || position + 1 >= questionCount(current)) return;
   if (current === 0) flight++;
   else step++;
+  clearTimeout(inputTimer);
+  pendingInputs.clear();
   show();
-  fields[0].focus();
-});
+  if (!sharedGame) fields[0].focus();
+}
+nextButton.addEventListener('click', () => sharedGame ? sendGameAction('next') : advanceCheckpoint());
 
 function line(from, to, color = '#775aa4', width = 3) {
   context.strokeStyle = color;
@@ -326,13 +399,21 @@ function show() {
   proof.hidden = true;
   feedback.textContent = finished ? 'Mission complete. All checkpoints cleared.' : '';
   draw(mission);
-  if (window.parent !== window)
-    window.parent.postMessage({type:'mv-room-view',view:'play-' + current + '~' + (current === 0 ? flight : step)},location.origin);
+  if (window.parent !== window && !replaying)
+    window.parent.postMessage({type:sharedGame ? 'mv-room-game-position' : 'mv-room-view',
+      view:'play-' + current + '~' + checkpoint()},location.origin);
 }
 
 missions.forEach((mission, i) => picker.add(new Option(mission.title, i)));
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (!activeGame || correct || missionCleared(current)) return;
+  if (sharedGame) {
+    flushInputs();
+    sendGameAction('submit',{values:fields.slice(0,challenge().answer.length).map(field => field.value)});
+  } else submitAnswer();
+});
+function submitAnswer() {
   if (!activeGame || correct || missionCleared(current)) return;
   cancelAnimationFrame(frame);
   const mission = challenge();
@@ -372,7 +453,7 @@ form.addEventListener('submit', event => {
     const finish = () => {
       feedback.textContent = result;
       nextButton.disabled = !correct || routeCleared();
-      if (!nextButton.disabled) nextButton.focus();
+      if (!sharedGame && !nextButton.disabled) nextButton.focus();
       hintButton.disabled = correct;
       proof.hidden = !correct;
     };
@@ -382,8 +463,13 @@ form.addEventListener('submit', event => {
       if (amount < 1) frame = requestAnimationFrame(fly);
       else finish();
     }
-    feedback.textContent = 'Flight in progress…';
-    frame = requestAnimationFrame(fly);
+    if (sharedGame) {
+      draw(mission,1);
+      finish();
+    } else {
+      feedback.textContent = 'Flight in progress…';
+      frame = requestAnimationFrame(fly);
+    }
     return;
   }
   if (!values.every(Number.isFinite)) {
@@ -421,11 +507,14 @@ form.addEventListener('submit', event => {
     proof.querySelector('p').textContent = mission.why;
     proof.hidden = false;
     nextButton.disabled = missionCleared(current);
-    if (!nextButton.disabled) nextButton.focus();
+    if (!sharedGame && !nextButton.disabled) nextButton.focus();
   }
-  feedback.textContent = 'Activating checkpoint…';
-  frame = requestAnimationFrame(animate);
-});
+  if (sharedGame) animate(start+650);
+  else {
+    feedback.textContent = 'Activating checkpoint…';
+    frame = requestAnimationFrame(animate);
+  }
+}
 
 setInterval(() => {
   if (activeGame && current === 0 && !document.hidden && !reducedMotion.matches) {
@@ -634,6 +723,27 @@ function showScreen() {
     const index = Number(game[1]);
     page = worldList.findIndex(world => world.missions.includes(index));
     picker.value = String(index);
+    if (sharedGame) {
+      clearTimeout(inputTimer);
+      pendingInputs.clear();
+      if (index === 0) {
+        Object.keys(records).forEach(key => delete records[key]);
+        flight = 0;
+      } else {
+        delete campaignRecords[index];
+        step = 0;
+      }
+      delete completed[index];
+      campaign.hidden = false;
+      window.parent.postMessage({type:'mv-room-view', view:'play-' + index + '~0'},location.origin);
+      replaying = true;
+      show();
+      for (const item of sharedHistory) receiveGameAction(item);
+      replaying = false;
+      window.parent.postMessage({type:'mv-room-game-position', view:'play-' + index + '~' + checkpoint()},location.origin);
+      gameTitle.focus({preventScroll:true});
+      return;
+    }
     const position = game[2] !== undefined && window.parent !== window ? Math.min(Number(game[2]),questionCount(index)-1) : firstUncleared(index);
     if (index === 0) flight = position;
     else step = position;

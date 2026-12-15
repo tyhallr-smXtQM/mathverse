@@ -220,10 +220,10 @@ function practicePool(useLesson) {
   }
   return result;
 }
-function shuffle(a){return a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}const flavor={'Beauty Lab':['Design a symmetrical nail pattern: ','Precision challenge: '],'Fashion Studio':['Check a runway design: ','Pattern-cutting challenge: '],'Hero Academy':['Shield engineering mission: ','Rescue training: '],'Olympus Quests':['Temple geometry trial: ','Oracle challenge: ']};document.querySelectorAll('[data-world]').forEach(b=>b.onclick=()=>{world=b.dataset.world;$('worldline').textContent='Current world: '+world;document.querySelectorAll('[data-world]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('topic').focus()});function begin(ids){if(!ids.length){alert('No missed questions yet. Try practice first!');return}queue=ids;pos=correct=0;$('quiz').hidden=false;show();location.hash='quiz'}$('start').onclick=()=>begin(practicePool(true));
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}document.querySelectorAll('[data-world]').forEach(b=>b.onclick=()=>{world=b.dataset.world;$('worldline').textContent='Current world: '+world;document.querySelectorAll('[data-world]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('topic').focus()});function begin(ids){if(!ids.length){alert('No missed questions yet. Try practice first!');return}queue=ids;pos=correct=0;$('quiz').hidden=false;show();location.hash='quiz'}$('start').onclick=()=>begin(practicePool(true));
 $('boss').onclick=()=>begin(practicePool(false));
 $('retry').onclick=()=>begin(shuffle([...new Set(state.missed.map(String))].filter(id=>practiceQuestions.has(id))));
-function show(){locked=false;usedHint=false;let q=practiceQuestions.get(queue[pos]);$('tag').textContent=practiceSections.get(q[0]).title;$('count').textContent=`${pos+1} / ${queue.length}`;$('bar').max=queue.length;$('bar').value=pos;$('question').textContent=flavor[world][pos%2]+q[1];$('diagram').replaceChildren();
+function show(){locked=false;usedHint=false;let q=practiceQuestions.get(queue[pos]);$('tag').textContent=practiceSections.get(q[0]).title;$('count').textContent=`${pos+1} / ${queue.length}`;$('bar').max=queue.length;$('bar').value=pos;$('question').textContent=q[1];$('diagram').replaceChildren();
 if(typeof q[6]==='function'){
   const visual=q[6]();
   if(visual) $('diagram').append(visual);

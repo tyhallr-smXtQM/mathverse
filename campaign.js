@@ -119,7 +119,7 @@ const checkedCount = (index, flag) => Array.from({ length: questionCount(index) 
   (_, i) => Number(Boolean(missionRecords(index)[i]?.[flag]))).reduce((sum, n) => sum + n, 0);
 const missionCleared = index => checkedCount(index, 'cleared') === questionCount(index);
 const routeCleared = () => flights.every((_, i) => records[i]?.cleared);
-const runButton = form.querySelector('button');
+const runButton = form.querySelector('button[type="submit"]');
 let destination = null;
 let midpointProgress = 0;
 let correct = false;

@@ -27,6 +27,8 @@ const drawButton = $('annotate');
 const pen = $('pen');
 pen.onchange = () => pen.parentElement.style.setProperty('--pen-color',pen.value);
 let room, timer, lastEvent, lastView, queuedView, pointer, activeStroke, mic;
+let gameEvents = [];
+let gameQueue = Promise.resolve();
 let messages = [];
 let strokes = [];
 let frameReady = false;
@@ -114,6 +116,8 @@ async function enter(action) {
             name:$('nickname').value, code:invite.value.replace(/[\s-]/g,'').toUpperCase(),
         });
         previousBroadcast = undefined;
+        gameEvents = [];
+        gameQueue = Promise.resolve();
         lastEvent = 0;
         lastView = 'board';
         activityView = 'learn';
@@ -134,7 +138,7 @@ async function enter(action) {
         $('entry-title').hidden = true;
         $('entry').hidden = true;
         $('room').hidden = false;
-        board.setAttribute('data-drawing','');
+        board.removeAttribute('data-drawing');
         showView('board');
         document.querySelector('[data-view=board]').focus({preventScroll:true});
         await sync(room);
@@ -332,6 +336,11 @@ async function sync(session) {
         for (const event of data.events) {
             lastEvent = event.id;
             if (event.kind === 'signal') receiveSignal(event);
+            else if (event.kind === 'game') {
+                const item = {id:event.id, own:event.author === session.id, ...event.payload};
+                gameEvents.push(item);
+                if (frameReady) $('activity').contentWindow.postMessage({type:'mv-room-game-events',items:[item]},location.origin);
+            }
             else if (event.kind === 'stroke') strokes.push({...event.payload,author:event.author});
             else if (event.kind === 'clear' || event.kind === 'clear-own') {
                 strokes = strokes.filter(stroke => (stroke.surface || 'board') !== (event.payload || 'board')
@@ -495,8 +504,23 @@ window.addEventListener('message',event => {
         frameReady = true;
         if (queuedView) frame.contentWindow.postMessage({type:'mv-room-view',view:queuedView,follow:!room.host && $('follow').checked},location.origin);
         queuedView = null;
+        if (gameEvents.length) frame.contentWindow.postMessage({type:'mv-room-game-events',items:gameEvents},location.origin);
     }
     if (activityArea.hidden) return;
+    if (event.data?.type === 'mv-room-game-position' &&
+        /^play-[0-7]~[0-5]$/.test(event.data.view) &&
+        event.data.view.split('~')[0] === visibleView.split('~')[0]) {
+        setSurface(event.data.view);
+    }
+    if (event.data?.type === 'mv-room-game-action' && /^play-[0-7]/.test(visibleView) &&
+        visibleView.split('~')[0] === 'play-' + event.data.payload?.mission) {
+        const session = room;
+        gameQueue = gameQueue.then(() => room === session && send('game',event.data.payload)).catch(err => {
+            if (room !== session) return;
+            status(err.message);
+            frame.contentWindow.postMessage({type:'mv-room-game-error'},location.origin);
+        });
+    }
     if (event.data?.type === 'mv-room-view' && allowedView.test(event.data.view)) {
         if (room.host) { setSurface(event.data.view); navigate(event.data.view); }
         else if (!$('follow').checked) setSurface(event.data.view);

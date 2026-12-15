@@ -2,14 +2,26 @@ const $ = id => document.getElementById(id);
 const invite = $('invite');
 const urlCode = new URL(location.href).searchParams.get('code');
 if (urlCode) invite.value = urlCode;
-const allowedView = /^(?:board|learn(?:~\d+-\d+)?|practice(?:~[a-z0-9:-]{1,48})?|worksheet|quiz|games|arcade|gamelab|platformer|triangle-lab|play-[0-7])$/;
+const allowedView = /^(?:board|learn(?:~\d+-\d+(?::\d{1,2}:\d{1,2})?)?|practice(?:~[a-z0-9:-]{1,48})?|worksheet|quiz|games|arcade|gamelab|platformer|triangle-lab|play-[0-7](?:~[0-5])?)$/;
 const board = $('drawing');
-const paint = board.getContext('2d');
+const overlay = $('annotation');
+const activityArea = $('activity-area');
+const surface = $('activity-surface');
+new ResizeObserver(() => {
+    if (activityArea.clientWidth && activityArea.clientHeight) {
+        const scale = Math.min(activityArea.clientWidth / 390, activityArea.clientHeight / 510, 1.45);
+        surface.style.setProperty('--activity-scale',String(scale));
+    }
+}).observe(activityArea);
 const peers = new Map();
 const viewButtons = [...document.querySelectorAll('[data-view]')];
-let room, timer, lastEvent, lastView, hostId, queuedView, pointer, activeStroke, mic, presentation;
+let room, timer, lastEvent, lastView, queuedView, pointer, activeStroke, mic;
 let messages = [];
 let strokes = [];
+let frameReady = false;
+let visibleView = 'board';
+let scrollOffset = 0;
+
 
 async function request(action, body = {}, session = room) {
     const response = await fetch('/api/rooms', {
@@ -32,15 +44,14 @@ function leave(message = '') {
     pointer = null;
     for (const id of peers.keys()) closePeer(id);
     mic?.stop();
-    presentation?.stop();
-    mic = presentation = null;
+    mic = null;
+    frameReady = false;
     $('activity').removeAttribute('src');
     $('room').hidden = true;
     $('entry').hidden = false;
     $('entry-status').textContent = message;
     $('follow').checked = true;
     $('mic').textContent = 'Turn mic on';
-    $('share').textContent = 'Share screen';
     $('enable-audio').hidden = true;
     mediaStatus('');
 }
@@ -64,7 +75,6 @@ async function enter(action) {
         $('code').textContent = room.code;
         $('end').hidden = $('clear').hidden = !room.host;
         $('follow-option').hidden = room.host;
-        $('share').hidden = !room.host || !navigator.mediaDevices?.getDisplayMedia;
         $('entry').hidden = true;
         $('room').hidden = false;
         showView('board');
@@ -106,8 +116,8 @@ $('message-form').onsubmit = async event => {
     finally { button.disabled = false; }
 };
 $('clear').onclick = async () => {
-    if (!confirm('Clear the shared whiteboard?')) return;
-    try { await send('clear',null); }
+    if (!confirm('Clear the drawings on this screen?')) return;
+    try { await send('clear',visibleView); }
     catch (err) { status(err.message); }
 };
 
@@ -152,15 +162,17 @@ async function sync(session) {
     try {
         const data = await request('sync',{after:lastEvent},session);
         if (room !== session) return;
-        hostId = data.host;
         renderPeople(data.people,data.host);
         updatePeers(data.people);
         for (const event of data.events) {
             lastEvent = event.id;
             if (event.kind === 'signal') receiveSignal(event);
             else if (event.kind === 'stroke') strokes.push(event.payload);
-            else if (event.kind === 'clear') strokes = [];
+            else if (event.kind === 'clear') strokes = strokes.filter(stroke => (stroke.surface || 'board') !== (event.payload || 'board'));
             else if (event.kind === 'chat') renderMessage(event);
+            else if (event.kind === 'scroll' && !room.host && $('follow').checked && event.payload.view === visibleView) {
+                $('activity').contentWindow.postMessage({type:'mv-room-scroll',offset:event.payload.offset},location.origin);
+            }
             else if (event.kind === 'view') {
                 lastView = event.payload;
                 if (!room.host && $('follow').checked) showView(lastView);
@@ -179,62 +191,86 @@ async function sync(session) {
 }
 
 let paintFrame;
-function renderStroke(stroke) {
+function renderStroke(paint, canvas, stroke, offset) {
     const points = stroke.points;
+    const yOnCanvas = y => y * canvas.height + ((stroke.offset || 0) - offset) * canvas.height / 510;
     paint.strokeStyle = paint.fillStyle = stroke.color;
     paint.lineWidth = 4;
     paint.lineJoin = paint.lineCap = 'round';
     paint.beginPath();
-    points.forEach(([x,y],i) => i ? paint.lineTo(x*board.width,y*board.height) : paint.moveTo(x*board.width,y*board.height));
+    points.forEach(([x,y],i) => i ? paint.lineTo(x*canvas.width,yOnCanvas(y)) : paint.moveTo(x*canvas.width,yOnCanvas(y)));
     if (points.length === 1) {
         const [x,y] = points[0];
-        paint.arc(x*board.width,y*board.height,2,0,Math.PI*2);
+        paint.arc(x*canvas.width,yOnCanvas(y),2,0,Math.PI*2);
         paint.fill();
     } else paint.stroke();
 }
+const drawingContexts = new Map([board,overlay].map(canvas => [canvas,canvas.getContext('2d')]));
 function draw() {
-    paint.clearRect(0,0,board.width,board.height);
-    strokes.forEach(renderStroke);
-    if (activeStroke) renderStroke(activeStroke);
+    const canvas = visibleView === 'board' ? board : overlay;
+    const paint = drawingContexts.get(canvas);
+    const offset = canvas === board ? 0 : scrollOffset;
+    paint.clearRect(0,0,canvas.width,canvas.height);
+    for (const stroke of strokes) {
+        if ((stroke.surface || 'board') === visibleView) renderStroke(paint,canvas,stroke,offset);
+    }
+    if (activeStroke?.surface === visibleView) renderStroke(paint,canvas,activeStroke,offset);
 }
 function scheduleDraw() {
     cancelAnimationFrame(paintFrame);
     paintFrame = requestAnimationFrame(draw);
 }
-function point(event) {
-    const rect = board.getBoundingClientRect();
+function point(event, canvas) {
+    const rect = canvas.getBoundingClientRect();
     const clamp = number => Math.max(0,Math.min(1,number));
     return [clamp((event.clientX-rect.left)/rect.width),clamp((event.clientY-rect.top)/rect.height)];
 }
-board.onpointerdown = event => {
-    if (!room || pointer != null || event.button !== 0) return;
-    pointer = event.pointerId;
-    board.setPointerCapture(pointer);
-    activeStroke = {color:$('pen').value, points:[point(event)]};
-    scheduleDraw();
-};
-board.onpointermove = event => {
-    if (event.pointerId !== pointer) return;
-    const points = activeStroke.points;
-    if (points.length < 400) points.push(point(event));
-    else points[points.length-1] = point(event);
-    scheduleDraw();
-};
-board.onlostpointercapture = event => {
-    if (event.pointerId !== pointer) return;
-    const stroke = activeStroke;
-    activeStroke = null;
-    pointer = null;
-    scheduleDraw();
-    void send('stroke',stroke).catch(err => status(err.message));
-};
-
+for (const canvas of [board,overlay]) {
+    canvas.onpointerdown = event => {
+        if (!room || pointer != null || event.button !== 0) return;
+        pointer = event.pointerId;
+        canvas.setPointerCapture(pointer);
+        activeStroke = {surface:visibleView, offset:canvas === board ? 0 : scrollOffset, color:$('pen').value, points:[point(event,canvas)]};
+        scheduleDraw();
+    };
+    canvas.onpointermove = event => {
+        if (event.pointerId !== pointer || !activeStroke) return;
+        const points = activeStroke.points;
+        if (points.length < 400) points.push(point(event,canvas));
+        else points[points.length-1] = point(event,canvas);
+        scheduleDraw();
+    };
+    canvas.onlostpointercapture = event => {
+        if (event.pointerId !== pointer) return;
+        const stroke = activeStroke;
+        activeStroke = null;
+        pointer = null;
+        scheduleDraw();
+        if (stroke && room) void send('stroke',stroke).catch(err => status(err.message));
+    };
+}
+function setDrawing(enabled) {
+    overlay.toggleAttribute('data-drawing',enabled);
+    $('annotate').setAttribute('aria-pressed',String(enabled));
+    $('annotate').textContent = enabled ? 'Stop drawing' : 'Draw on activity';
+}
+$('annotate').onclick = () => setDrawing(!overlay.hasAttribute('data-drawing'));
+function setSurface(view) {
+    if (view !== visibleView) {
+        visibleView = view;
+        scrollOffset = 0;
+        setDrawing(false);
+        scheduleDraw();
+    }
+}
 function showView(view) {
+    if (!allowedView.test(view)) return;
     const frame = $('activity');
-    const boardVisible = view === 'board', screenVisible = view === 'screen';
+    setSurface(view);
+    const boardVisible = view === 'board';
     $('board').hidden = !boardVisible;
-    $('remote-screen').hidden = !screenVisible;
-    frame.hidden = boardVisible || screenVisible;
+    activityArea.hidden = boardVisible;
+    $('annotate').hidden = boardVisible;
     const route = view.split('~')[0];
     viewButtons.forEach(button => {
         const name = button.dataset.view;
@@ -242,11 +278,11 @@ function showView(view) {
             (name === 'practice' && ['quiz','worksheet'].includes(route)) || (name === 'learn' && route === 'triangle-lab');
         button.setAttribute('aria-pressed',String(active));
     });
-    if (frame.hidden || !allowedView.test(view)) return;
-    if (!frame.getAttribute('src')) {
+    if (boardVisible) return;
+    if (!frameReady) {
         queuedView = view;
-        frame.src = '/?group=1#' + route;
-    } else frame.contentWindow.postMessage({type:'mv-room-view',view},location.origin);
+        if (!frame.getAttribute('src')) frame.src = '/?group=1#' + route;
+    } else frame.contentWindow.postMessage({type:'mv-room-view',view,follow:!room.host && $('follow').checked},location.origin);
 }
 let previousBroadcast;
 function navigate(view) {
@@ -263,18 +299,30 @@ viewButtons.forEach(button => {
         const view = button.dataset.view;
         if (!room.host) $('follow').checked = false;
         showView(view);
-        if (room.host && view !== 'screen') navigate(view);
+        if (room.host) navigate(view);
     };
 });
 $('follow').onchange = () => { if ($('follow').checked) showView(lastView); };
 window.addEventListener('message',event => {
     const frame = $('activity');
     if (!room || event.origin !== location.origin || event.source !== frame.contentWindow) return;
-    if (event.data?.type === 'mv-room-ready' && queuedView) {
-        frame.contentWindow.postMessage({type:'mv-room-view',view:queuedView},location.origin);
+    if (event.data?.type === 'mv-room-ready') {
+        frameReady = true;
+        if (queuedView) frame.contentWindow.postMessage({type:'mv-room-view',view:queuedView,follow:!room.host && $('follow').checked},location.origin);
         queuedView = null;
     }
-    if (!frame.hidden && room.host && event.data?.type === 'mv-room-view') navigate(event.data.view);
+    if (activityArea.hidden) return;
+    if (event.data?.type === 'mv-room-view' && allowedView.test(event.data.view)) {
+        if (room.host) { setSurface(event.data.view); navigate(event.data.view); }
+        else if (!$('follow').checked) setSurface(event.data.view);
+    }
+    if (event.data?.type === 'mv-room-scroll' && Number.isSafeInteger(event.data.offset) && event.data.offset >= 0) {
+        scrollOffset = event.data.offset;
+        scheduleDraw();
+        if (room.host && visibleView !== 'board') {
+            void send('scroll',{view:visibleView,offset:scrollOffset}).catch(err => status(err.message));
+        }
+    }
 });
 
 function closePeer(id) {
@@ -283,12 +331,7 @@ function closePeer(id) {
     peers.delete(id);
     peer.pc.close();
     peer.audio.remove();
-    if ($('remote-screen').srcObject === peer.screen) {
-        $('remote-screen').srcObject = null;
-        const screenTab = viewButtons.find(button => button.dataset.view === 'screen');
-        if (screenTab.getAttribute('aria-pressed') === 'true') showView('board');
-        screenTab.hidden = true;
-    }
+
 }
 function readyDescription(pc) {
     if (pc.iceGatheringState === 'complete') return Promise.resolve();
@@ -315,27 +358,13 @@ function peerFor(id) {
     const audio = document.createElement('audio');
     audio.autoplay = true;
     $('local-audio').append(audio);
-    const peer = {id,pc,audio,screen:null,signaling:Promise.resolve()};
-    const screenTab = viewButtons.find(button => button.dataset.view === 'screen');
+    const peer = {id,pc,audio,signaling:Promise.resolve()};
     pc.ontrack = ({track}) => {
-        if (track.kind === 'audio') {
-            audio.srcObject = new MediaStream([track]);
-            const listen = () => audio.play().catch(() => { $('enable-audio').hidden = false; });
-            track.onunmute = listen;
-            void listen();
-        } else if (id === hostId) {
-            peer.screen = new MediaStream([track]);
-            track.onunmute = () => {
-                $('remote-screen').srcObject = peer.screen;
-                screenTab.hidden = false;
-            };
-            track.onmute = () => {
-                if ($('remote-screen').srcObject !== peer.screen) return;
-                $('remote-screen').srcObject = null;
-                if (screenTab.getAttribute('aria-pressed') === 'true') showView('board');
-                screenTab.hidden = true;
-            };
-        }
+        if (track.kind !== 'audio') return;
+        audio.srcObject = new MediaStream([track]);
+        const listen = () => audio.play().catch(() => { $('enable-audio').hidden = false; });
+        track.onunmute = listen;
+        void listen();
     };
     pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'failed') mediaStatus('A media connection failed. Chat and whiteboard are still connected.');
@@ -347,7 +376,7 @@ async function connectTracks(pc) {
     const transceivers = pc.getTransceivers();
     await Promise.all(transceivers.map(transceiver => {
         transceiver.direction = 'sendrecv';
-        return transceiver.sender.replaceTrack(transceiver.receiver.track.kind === 'audio' ? mic ?? null : presentation ?? null);
+        return transceiver.sender.replaceTrack(transceiver.receiver.track.kind === 'audio' ? mic ?? null : null);
     }));
 }
 function updatePeers(people) {
@@ -358,7 +387,6 @@ function updatePeers(people) {
         const peer = peerFor(id);
         if (!peer) return;
         peer.pc.addTransceiver('audio',{direction:'sendrecv'});
-        peer.pc.addTransceiver('video',{direction:'sendrecv'});
         peer.signaling = connectTracks(peer.pc).then(() => peer.pc.createOffer()).then(offer => signal(peer,offer))
             .catch(err => { if (room) mediaStatus(err.message); });
     }
@@ -411,26 +439,6 @@ $('mic').onclick = async () => {
         mediaStatus(err.name === 'NotAllowedError' ? 'Microphone access was declined.' : err.message);
     } finally { $('mic').disabled = false; }
 };
-async function stopPresentation() {
-    presentation?.stop();
-    presentation = null;
-    $('share').textContent = 'Share screen';
-    await updateTracks();
-}
-$('share').onclick = async () => {
-    const session = room;
-    try {
-        if (presentation) { await stopPresentation(); return; }
-        const stream = await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
-        const track = stream.getVideoTracks()[0];
-        if (room !== session) { track.stop(); return; }
-        presentation = track;
-        track.onended = () => { if (presentation === track) void stopPresentation().catch(err => mediaStatus(err.message)); };
-        $('share').textContent = 'Stop sharing';
-        await updateTracks();
-    } catch (err) { mediaStatus(err.name === 'NotAllowedError' ? 'Screen sharing was canceled.' : err.message); }
-};
 window.addEventListener('pagehide', () => {
     mic?.stop();
-    presentation?.stop();
 });

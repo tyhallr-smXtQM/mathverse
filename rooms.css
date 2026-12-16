@@ -140,3 +140,27 @@ body:has(#room:not([hidden])) .site-header a { color:inherit; }
 .room-toolbar #mic[aria-pressed=true] { background:#00669b; color:#fff; }
 .room-toolbar .mic-slash-edge { stroke:#fff; }
 #activity-area[data-campaign] { background:#f5f2fa; border-radius:14px; }
+
+#chat {
+  top:8px; bottom:auto;
+  height:min(100% - 16px, var(--chat-visible-height, 100dvh), 340px);
+}
+#chat[data-layout=screen] {
+  inset:0 auto auto 0;
+  width:100%;
+  height:min(100%, var(--chat-visible-height, 100dvh));
+  box-shadow:none;
+}
+#messages { border-top:1px solid var(--line); padding:4px; }
+@media(max-width:660px) {
+  #chat { min-height:0; height:min(100% - 16px, var(--chat-visible-height, 100dvh), 35dvh); }
+  #chat[data-layout=screen] { height:min(100%, var(--chat-visible-height, 100dvh)); }
+}
+
+#chat-toggle { position:relative; }
+#chat-unread {
+  position:absolute; top:0; right:0; min-width:16px; height:16px;
+  display:grid; place-items:center; border-radius:50%; border:1px solid #fff;
+  background:#a42357; color:#fff; font-size:11px; line-height:1; pointer-events:none;
+}
+#chat-expand { min-height:44px; padding:0; }

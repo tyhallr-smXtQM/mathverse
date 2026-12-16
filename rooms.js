@@ -83,6 +83,8 @@ function leave(message = '') {
     drawingQueue = Promise.resolve();
     $('file-preview').close();
     setChatOpen(false);
+    setChatUnread(false);
+    setChatExpanded(false);
     setClearOptions(false);
     $('attachment-status').textContent = '';
     $('attach').disabled = false;
@@ -161,10 +163,43 @@ $('end').onclick = async () => {
     try { await request('end'); leave('Group ended.'); }
     catch (err) { status(err.message); }
 };
+const chatPanel = $('chat');
+const chatViewport = window.visualViewport;
+const chatToggle = $('chat-toggle');
+const chatExpand = $('chat-expand');
+function setChatUnread(unread) {
+    $('chat-unread').hidden = !unread;
+    chatToggle.setAttribute('aria-label', unread ? 'Chat, unread messages' : 'Chat');
+}
+function setChatExpanded(expanded) {
+    chatPanel.dataset.layout = expanded ? 'screen' : 'overlay';
+    const label = expanded ? 'Collapse chat' : 'Expand chat';
+    chatExpand.setAttribute('aria-label',label);
+    chatExpand.title = label;
+    chatExpand.setAttribute('aria-pressed',String(expanded));
+    fitChatToViewport();
+}
+chatExpand.onclick = () => {
+    setChatExpanded(chatPanel.dataset.layout !== 'screen');
+    $('messages').scrollTop = $('messages').scrollHeight;
+};
+function fitChatToViewport() {
+    if (chatPanel.hidden || !chatViewport) return;
+    const panelTop = chatPanel.getBoundingClientRect().top;
+    const height = Math.max(104, chatViewport.offsetTop + chatViewport.height - panelTop - 8);
+    chatPanel.style.setProperty('--chat-visible-height', `${height}px`);
+}
+chatViewport?.addEventListener('resize', fitChatToViewport);
+chatViewport?.addEventListener('scroll', fitChatToViewport);
+window.addEventListener('resize', fitChatToViewport);
 function setChatOpen(open, restoreFocus = false) {
     $('chat').hidden = !open;
     $('chat-toggle').setAttribute('aria-expanded',String(open));
-    if (open) $('messages').scrollTop = $('messages').scrollHeight;
+    if (open) {
+        setChatUnread(false);
+        fitChatToViewport();
+        $('messages').scrollTop = $('messages').scrollHeight;
+    }
     else if (restoreFocus) $('chat-toggle').focus({preventScroll:true});
 }
 $('chat-toggle').onclick = () => setChatOpen($('chat').hidden);
@@ -354,7 +389,10 @@ async function sync(session) {
                 strokes = strokes.filter(stroke => (stroke.surface || 'board') !== (event.payload || 'board')
                     || (event.kind === 'clear-own' && stroke.author !== event.author));
             }
-            else if (event.kind === 'chat' || event.kind === 'attachment') renderMessage(event);
+            else if (event.kind === 'chat' || event.kind === 'attachment') {
+                renderMessage(event);
+                if (event.author !== session.id && chatPanel.hidden) setChatUnread(true);
+            }
             else if (event.kind === 'scroll' && !room.host && $('follow').checked && event.payload.view === visibleView) {
                 $('activity').contentWindow.postMessage({type:'mv-room-scroll',offset:event.payload.offset},location.origin);
             }
